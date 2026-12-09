@@ -731,8 +731,21 @@
       await loadScript(SUPABASE_JS);
       sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey);
       ({ data: { session } } = await sb.auth.getSession());
+      // קישור אישי (?k=...): נכנסים בלי מייל וסיסמה. המפתח נשמר במכשיר לפעמים הבאות.
+      const KEY_STORE = STORE_KEY + ':key';
+      const linkKey = Q.get('k') || localStorage.getItem(KEY_STORE);
+      if (Q.get('k')) { try { localStorage.setItem(KEY_STORE, Q.get('k')); } catch { /* ריק */ } }
+      if (!session && linkKey) {
+        const { data, error } = await sb.auth.signInAnonymously();
+        if (error) throw error;
+        session = data.session;
+        const { error: jErr } = await sb.rpc('join_with_key', { p_key: linkKey });
+        if (jErr) { await sb.auth.signOut(); try { localStorage.removeItem(KEY_STORE); } catch { /* ריק */ } throw new Error('הקישור לא תקין. בקשו קישור חדש.'); }
+        session.linked = true;
+      }
+      else if (session && session.user && session.user.is_anonymous && linkKey) await sb.rpc('join_with_key', { p_key: linkKey });
       if (!session) { renderLogin(); sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_IN' && s) location.reload(); }); return; }
-      await askPassword(session);
+      if (!session.linked && !(session.user && session.user.is_anonymous)) await askPassword(session);
       root.innerHTML = '<div class="login"><p class="muted">טוען...</p></div>';
       await loadLive();
       applyTheme();
