@@ -7,8 +7,9 @@
   'use strict';
   const BP = window.BLUEPRINT;
   const CFG = window.APP_CONFIG || {};
-  const LIVE = Boolean(CFG.supabaseUrl && CFG.supabaseKey);
   const Q = new URLSearchParams(location.search);
+  // ?demo=1: מצב הדגמה במחשב, בלי ענן, גם כשהענן מחובר
+  const LIVE = Boolean(CFG.supabaseUrl && CFG.supabaseKey) && !Q.has('demo');
   const PREVIEW = Q.has('preview');
   const STORE_KEY = 'lazy-app:' + BP.id;
   const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
@@ -636,19 +637,31 @@
   function loadScript(src) {
     return new Promise((resolve, reject) => { const s = document.createElement('script'); s.src = src; s.onload = resolve; s.onerror = reject; document.head.append(s); });
   }
-  function renderLogin() {
-    root.innerHTML = `<div class="login"><form class="card" data-login>
-      <h1>${esc(BP.name)}</h1><p class="muted">נשלח לך קישור כניסה למייל. אין צורך בסיסמה.</p>
-      <div class="f"><label for="l-email">המייל שלך</label><input id="l-email" type="email" required dir="ltr" autocomplete="email"></div>
-      <button class="btn btn--primary" type="submit">שלחו לי קישור</button><p class="muted" data-login-note></p></form></div>`;
+  // כניסה בקישור מהמייל. אחרי השליחה מוצג מסך עם הוראות פשוטות.
+  function renderLogin(sentTo) {
+    root.innerHTML = sentTo
+      ? `<div class="login"><div class="card">
+          <h1>📬 נשלח מייל</h1>
+          <p>שלחנו מייל ל-<span class="ltr">${esc(sentTo)}</span>.</p>
+          <p>פותחים את המייל (הוא מגיע מ-Supabase, באנגלית) ולוחצים על הקישור <b dir="ltr">Log In</b>. האפליקציה תיפתח מחוברת.</p>
+          <p class="muted">לא הגיע? כדאי לבדוק בספאם. זה יכול לקחת דקה.</p>
+          <button class="btn btn--ghost btn--sm" type="button" data-again>שליחה מחדש</button></div></div>`
+      : `<div class="login"><form class="card" data-login>
+          <h1>${esc(BP.name)}</h1><p class="muted">נשלח לך קישור כניסה למייל. אין צורך בסיסמה.</p>
+          <div class="f"><label for="l-email">המייל שלך</label><input id="l-email" type="email" required dir="ltr" autocomplete="email" value="${esc(localStorage.getItem(STORE_KEY + ':email') || '')}"></div>
+          <button class="btn btn--primary" type="submit">שלחו לי קישור</button><p class="muted" data-login-note></p></form></div>`;
+    const again = root.querySelector('[data-again]');
+    if (again) { again.addEventListener('click', () => renderLogin()); return; }
+    const note = root.querySelector('[data-login-note]');
     root.querySelector('[data-login]').addEventListener('submit', async e => {
       e.preventDefault();
       const email = root.querySelector('#l-email').value.trim();
-      const note = root.querySelector('[data-login-note]');
       note.textContent = 'שולח...';
-      const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href.split('#')[0] } });
-      note.textContent = error ? 'לא הצלחנו לשלוח. בדקו את המייל ונסו שוב.' : 'שלחנו קישור. פתחו את המייל ולחצו עליו.';
-    }, { once: true });
+      const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href.split('#')[0].split('?')[0] } });
+      if (error) { note.textContent = /rate|second/i.test(error.message) ? 'נשלחו יותר מדי מיילים. מחכים דקה ומנסים שוב.' : 'לא הצלחנו לשלוח. בדקו את המייל ונסו שוב.'; return; }
+      try { localStorage.setItem(STORE_KEY + ':email', email); } catch { /* ריק */ }
+      renderLogin(email);
+    });
   }
   async function loadLive() {
     let { data: mem } = await sb.from('members').select('role, workspace:workspaces(id, name, settings)').limit(1);
