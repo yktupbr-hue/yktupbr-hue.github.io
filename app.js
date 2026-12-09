@@ -637,30 +637,66 @@
   function loadScript(src) {
     return new Promise((resolve, reject) => { const s = document.createElement('script'); s.src = src; s.onload = resolve; s.onerror = reject; document.head.append(s); });
   }
-  // כניסה בקישור מהמייל. אחרי השליחה מוצג מסך עם הוראות פשוטות.
+  // כניסה: מייל + סיסמה (בלי מיילים). פעם ראשונה, או כששוכחים סיסמה: קישור מהמייל ואז בוחרים סיסמה.
   function renderLogin(sentTo) {
+    const saved = esc(localStorage.getItem(STORE_KEY + ':email') || '');
     root.innerHTML = sentTo
       ? `<div class="login"><div class="card">
           <h1>📬 נשלח מייל</h1>
           <p>שלחנו מייל ל-<span class="ltr">${esc(sentTo)}</span>.</p>
-          <p>פותחים את המייל (הוא מגיע מ-Supabase, באנגלית) ולוחצים על הקישור <b dir="ltr">Log In</b>. האפליקציה תיפתח מחוברת.</p>
+          <p>פותחים את המייל (הוא מגיע מ-Supabase, באנגלית) ולוחצים <b>פעם אחת</b> על הקישור <b dir="ltr">Log In</b>. האפליקציה תיפתח מחוברת, ותתבקש לבחור סיסמה כדי שלא תצטרך מיילים יותר.</p>
           <p class="muted">לא הגיע? כדאי לבדוק בספאם. זה יכול לקחת דקה.</p>
-          <button class="btn btn--ghost btn--sm" type="button" data-again>שליחה מחדש</button></div></div>`
+          <button class="btn btn--ghost btn--sm" type="button" data-again>חזרה</button></div></div>`
       : `<div class="login"><form class="card" data-login>
-          <h1>${esc(BP.name)}</h1><p class="muted">נשלח לך קישור כניסה למייל. אין צורך בסיסמה.</p>
-          <div class="f"><label for="l-email">המייל שלך</label><input id="l-email" type="email" required dir="ltr" autocomplete="email" value="${esc(localStorage.getItem(STORE_KEY + ':email') || '')}"></div>
-          <button class="btn btn--primary" type="submit">שלחו לי קישור</button><p class="muted" data-login-note></p></form></div>`;
+          <h1>${esc(BP.name)}</h1>
+          <div class="f"><label for="l-email">המייל שלך</label><input id="l-email" type="email" required dir="ltr" autocomplete="email" value="${saved}"></div>
+          <div class="f"><label for="l-pass">סיסמה</label><input id="l-pass" type="password" dir="ltr" autocomplete="current-password"></div>
+          <button class="btn btn--primary" type="submit">כניסה</button>
+          <p class="muted" data-login-note></p>
+          <button class="btn btn--ghost btn--sm" type="button" data-link>אין לי סיסמה עדיין / שכחתי: שלחו לי קישור למייל</button></form></div>`;
     const again = root.querySelector('[data-again]');
     if (again) { again.addEventListener('click', () => renderLogin()); return; }
     const note = root.querySelector('[data-login-note]');
+    const emailOf = () => { const v = root.querySelector('#l-email').value.trim(); try { localStorage.setItem(STORE_KEY + ':email', v); } catch { /* ריק */ } return v; };
     root.querySelector('[data-login]').addEventListener('submit', async e => {
       e.preventDefault();
-      const email = root.querySelector('#l-email').value.trim();
+      const email = emailOf(), password = root.querySelector('#l-pass').value;
+      if (!password) { note.textContent = 'מקלידים סיסמה, או לוחצים על הכפתור למטה לקבלת קישור.'; return; }
+      note.textContent = 'נכנס...';
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) { note.textContent = 'המייל או הסיסמה לא נכונים.'; return; }
+      location.reload();
+    });
+    root.querySelector('[data-link]').addEventListener('click', async () => {
+      const email = emailOf();
+      if (!email) { note.textContent = 'מקלידים קודם את המייל.'; return; }
       note.textContent = 'שולח...';
       const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href.split('#')[0].split('?')[0] } });
-      if (error) { note.textContent = /rate|second/i.test(error.message) ? 'נשלחו יותר מדי מיילים. מחכים דקה ומנסים שוב.' : 'לא הצלחנו לשלוח. בדקו את המייל ונסו שוב.'; return; }
-      try { localStorage.setItem(STORE_KEY + ':email', email); } catch { /* ריק */ }
+      if (error) { note.textContent = /rate|second|limit/i.test(error.message) ? 'נשלחו יותר מדי מיילים. Supabase מרשה רק כמה בשעה. מנסים שוב בעוד שעה.' : 'לא הצלחנו לשלוח. בדקו את המייל ונסו שוב.'; return; }
       renderLogin(email);
+    });
+  }
+  // אחרי כניסה בקישור: בוחרים סיסמה פעם אחת (אפשר לדלג)
+  function askPassword(session) {
+    return new Promise(resolve => {
+      const meta = (session.user && session.user.user_metadata) || {};
+      if (meta.has_password) return resolve();
+      root.innerHTML = `<div class="login"><form class="card" data-pw>
+        <h1>🔑 בחירת סיסמה</h1>
+        <p>נכנסת! עכשיו בוחרים סיסמה, ומהפעם הבאה נכנסים איתה בלי מיילים (גם בטלפון).</p>
+        <div class="f"><label for="n-pass">סיסמה חדשה (לפחות 6 תווים)</label><input id="n-pass" type="password" dir="ltr" autocomplete="new-password" minlength="6" required></div>
+        <button class="btn btn--primary" type="submit">שמירת הסיסמה</button>
+        <p class="muted" data-pw-note></p>
+        <button class="btn btn--ghost btn--sm" type="button" data-skip>אחר כך</button></form></div>`;
+      const note = root.querySelector('[data-pw-note]');
+      root.querySelector('[data-skip]').addEventListener('click', () => resolve());
+      root.querySelector('[data-pw]').addEventListener('submit', async e => {
+        e.preventDefault();
+        note.textContent = 'שומר...';
+        const { error } = await sb.auth.updateUser({ password: root.querySelector('#n-pass').value, data: { has_password: true } });
+        if (error) { note.textContent = 'לא הצלחנו לשמור: ' + error.message; return; }
+        resolve();
+      });
     });
   }
   async function loadLive() {
@@ -696,6 +732,8 @@
       sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey);
       ({ data: { session } } = await sb.auth.getSession());
       if (!session) { renderLogin(); sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_IN' && s) location.reload(); }); return; }
+      await askPassword(session);
+      root.innerHTML = '<div class="login"><p class="muted">טוען...</p></div>';
       await loadLive();
       applyTheme();
       render();

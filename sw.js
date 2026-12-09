@@ -1,6 +1,6 @@
 // שומר את קבצי המערכת בטלפון, כדי שהיא תיפתח מהר גם עם קליטה חלשה.
 // הנתונים עצמם תמיד מגיעים מהענן.
-const CACHE = 'tal-drums-v4';
+const CACHE = 'tal-drums-v5';
 const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'blueprint.js', 'config.js', 'custom.js', 'drums.js', 'curriculum.js', 'icon.svg', 'manifest.webmanifest'];
 
 self.addEventListener('install', e => {
