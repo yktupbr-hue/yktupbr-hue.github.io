@@ -12,7 +12,7 @@
   const LIVE = Boolean(CFG.supabaseUrl && CFG.supabaseKey) && !Q.has('demo');
   const PREVIEW = Q.has('preview');
   const STORE_KEY = 'lazy-app:' + BP.id;
-  const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
+  const SUPABASE_JS = 'supabase.min.js';
   const root = document.getElementById('app');
 
   const THEMES = {
