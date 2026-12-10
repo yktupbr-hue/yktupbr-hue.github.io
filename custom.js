@@ -249,7 +249,7 @@
         <a class="chip-btn" href="#/t/students/new">${h.icon('plus')}תלמיד</a>
         <a class="chip-btn" href="#/t/payments/new">${h.icon('plus')}תשלום</a>
         <a class="chip-btn" href="#/t/curriculum">${h.icon('list')}תוכנית לימודים</a>
-        <a class="chip-btn" href="#/x/write?id=new">${h.icon('edit')}כתיבת תווים</a>
+        <a class="chip-btn on" href="#/x/write?id=new">${h.icon('edit')}כתיבת תווים</a>
         <a class="chip-btn" href="#/t/sheets">${h.icon('file')}ספריית תווים</a>
       </div>
       <section class="section"><div class="section__head"><h2>השיעורים של היום</h2><a href="#/t/lessons">כל השיעורים</a></div>

@@ -106,6 +106,7 @@
       },
       {
         id: 'sheets', label: 'תווים', item: 'דף תווים', gender: 'm', icon: 'file',
+        listTop: '<a class="btn btn--primary" style="display:flex;justify-content:center;width:100%;margin:4px 0 12px;font-size:17px;padding:14px" href="#/x/write?id=new">✏️ כתיבת תווים חדשים</a>',
         title: 'name', subtitle: 'style',
         fields: [
           { id: 'name', label: 'שם', type: 'text', required: true },

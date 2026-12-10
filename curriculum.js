@@ -47,7 +47,8 @@
   // ---------- זריעה ראשונה ----------
   let seeding = false;
   async function seed() {
-    if (seeding || h.settings.curriculumSeeded || rows('curriculum').length) return false;
+    // טל בונה את התוכנית בעצמו: לא ממלאים נושאים אוטומטית
+    if (true || seeding || h.settings.curriculumSeeded || rows('curriculum').length) return false;
     seeding = true;
     try {
       for (const track of TRACKS) {
