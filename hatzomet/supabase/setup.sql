@@ -125,3 +125,12 @@ create policy "tzomet admin uploads" on storage.objects
 drop policy if exists "tzomet admin replaces" on storage.objects;
 create policy "tzomet admin replaces" on storage.objects
   for update to authenticated using (bucket_id = 'tzomet' and public.tz_is_admin());
+
+-- ---------- הרשאות (בפרויקטים חדשים של Supabase הן לא ניתנות לבד) ----------
+grant select on public.tz_site_content to anon, authenticated;
+grant insert, update, delete on public.tz_site_content to authenticated;
+grant insert on public.tz_leads to anon, authenticated;
+grant select, update, delete on public.tz_leads to authenticated;
+grant insert on public.tz_events to anon, authenticated;
+grant select on public.tz_events to authenticated;
+grant usage on sequence public.tz_events_id_seq to anon, authenticated;
