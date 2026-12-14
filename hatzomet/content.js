@@ -115,7 +115,7 @@
 
   async function loadContent() {
     if (!LIVE) return readJSON(STORE.content, {});
-    const res = await fetch(`${CFG.supabaseUrl}/rest/v1/tz_site_content?select=key,value`, { headers: headers() });
+    const res = await fetch(`${CFG.supabaseUrl}/rest/v1/tz_site_content?select=key,value`, { headers: headers(), signal: AbortSignal.timeout(10000) });
     if (!res.ok) throw new Error('content ' + res.status);
     const rows = await res.json();
     return Object.fromEntries(rows.map(r => [r.key, r.value]));
@@ -218,12 +218,15 @@
   // ---------- טעינה ----------
   async function init() {
     collectDefaults();
-    try { Object.assign(state, await loadContent()); } catch { /* נשארים עם התוכן המקורי */ }
+    // באתר מחובר: האתר מוצג מיד עם התוכן המקורי, והשינויים מהענן מוחלים כשהם מגיעים
+    const loading = loadContent().then(map => { Object.assign(state, map); apply(state); refreshTemplates(); }).catch(() => { /* נשארים עם התוכן המקורי */ });
+    if (!LIVE) await loading;
     apply(state);
     refreshTemplates();
     setupForm();
     window.LazySite.ready = true;
     document.dispatchEvent(new CustomEvent('lazy:ready'));
+    if (LIVE) await loading;
 
     if (new URLSearchParams(location.search).has('admin')) {
       const css = document.createElement('link');
