@@ -115,7 +115,7 @@
 
   async function loadContent() {
     if (!LIVE) return readJSON(STORE.content, {});
-    const res = await fetch(`${CFG.supabaseUrl}/rest/v1/site_content?select=key,value`, { headers: headers() });
+    const res = await fetch(`${CFG.supabaseUrl}/rest/v1/tz_site_content?select=key,value`, { headers: headers() });
     if (!res.ok) throw new Error('content ' + res.status);
     const rows = await res.json();
     return Object.fromEntries(rows.map(r => [r.key, r.value]));
@@ -128,7 +128,7 @@
       if (!writeJSON(STORE.leads, leads)) throw new Error('storage');
       return;
     }
-    const res = await fetch(`${CFG.supabaseUrl}/rest/v1/leads`, {
+    const res = await fetch(`${CFG.supabaseUrl}/rest/v1/tz_leads`, {
       method: 'POST',
       headers: { ...headers(), Prefer: 'return=minimal' },
       body: JSON.stringify(lead)
@@ -146,7 +146,7 @@
         writeJSON(STORE.events, list.slice(-5000));
         return;
       }
-      await fetch(`${CFG.supabaseUrl}/rest/v1/events`, {
+      await fetch(`${CFG.supabaseUrl}/rest/v1/tz_events`, {
         method: 'POST', keepalive: true,
         headers: { ...headers(), Prefer: 'return=minimal' },
         body: JSON.stringify(ev)

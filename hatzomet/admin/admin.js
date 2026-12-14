@@ -32,16 +32,16 @@
 
   const api = S.LIVE ? {
     async listLeads() {
-      const { data, error } = await sb.from('leads').select('*').order('created_at', { ascending: false });
+      const { data, error } = await sb.from('tz_leads').select('*').order('created_at', { ascending: false });
       if (error) throw error;
       return data;
     },
     async updateLead(id, patch) {
-      const { error } = await sb.from('leads').update(patch).eq('id', id);
+      const { error } = await sb.from('tz_leads').update(patch).eq('id', id);
       if (error) throw error;
     },
     async deleteLead(id) {
-      const { error } = await sb.from('leads').delete().eq('id', id);
+      const { error } = await sb.from('tz_leads').delete().eq('id', id);
       if (error) throw error;
     },
     async saveContent(map) {
@@ -49,26 +49,26 @@
       const upserts = Object.entries(map).filter(([, v]) => v !== null).map(([key, value]) => ({ key, value, updated_at: now }));
       const removals = Object.entries(map).filter(([, v]) => v === null).map(([k]) => k);
       if (upserts.length) {
-        const { error } = await sb.from('site_content').upsert(upserts);
+        const { error } = await sb.from('tz_site_content').upsert(upserts);
         if (error) throw error;
       }
       if (removals.length) {
-        const { error } = await sb.from('site_content').delete().in('key', removals);
+        const { error } = await sb.from('tz_site_content').delete().in('key', removals);
         if (error) throw error;
       }
     },
     async listEvents() {
       const since = new Date(Date.now() - 90 * 864e5).toISOString();
-      const { data, error } = await sb.from('events').select('kind,topic,partner,created_at').gte('created_at', since).limit(20000);
+      const { data, error } = await sb.from('tz_events').select('kind,topic,partner,created_at').gte('created_at', since).limit(20000);
       if (error) throw error;
       return data;
     },
     async uploadImage(key, file) {
       const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
       const path = `images/${key.replace(/[^a-z0-9]+/gi, '-')}-${Date.now()}.${ext}`;
-      const { error } = await sb.storage.from('site').upload(path, file, { upsert: true, contentType: file.type });
+      const { error } = await sb.storage.from('tzomet').upload(path, file, { upsert: true, contentType: file.type });
       if (error) throw error;
-      return sb.storage.from('site').getPublicUrl(path).data.publicUrl;
+      return sb.storage.from('tzomet').getPublicUrl(path).data.publicUrl;
     }
   } : {
     async listLeads() { return S.demo.getLeads(); },
@@ -177,33 +177,17 @@
   }
 
   // ---------- מסך כניסה ----------
+  // כניסה בקישור אישי: index.html?admin&k=המפתח. אחרי הכניסה הראשונה המכשיר זוכר אותך.
   function renderLogin(note) {
     root.innerHTML = `
       <div class="adm-login">
-        <form class="adm-card adm-login__card">
+        <div class="adm-card adm-login__card">
           <span class="adm-badge">אזור ניהול</span>
           <h1>${esc(brand())}</h1>
-          <p>נשלח לך למייל קישור כניסה. אין צורך בסיסמה.</p>
-          <label class="adm-field"><span>המייל שלך</span><input type="email" name="email" required autocomplete="email" dir="ltr" placeholder="name@example.com"></label>
-          <button class="adm-btn adm-btn--yellow adm-btn--wide" type="submit">שלחו לי קישור כניסה</button>
-          <p class="adm-login__note" role="status">${esc(note || '')}</p>
+          <p>${esc(note || 'נכנסים לאזור הניהול רק דרך הקישור האישי שלך.')}</p>
           <a class="adm-link" href="index.html">חזרה לאתר</a>
-        </form>
+        </div>
       </div>`;
-    const form = root.querySelector('form');
-    form.addEventListener('submit', async e => {
-      e.preventDefault();
-      const email = form.email.value.trim();
-      const out = root.querySelector('.adm-login__note');
-      out.textContent = 'שולח...';
-      const { error } = await sb.auth.signInWithOtp({
-        email,
-        options: { shouldCreateUser: false, emailRedirectTo: location.href.split('#')[0] }
-      });
-      out.textContent = error
-        ? 'המייל הזה לא רשום כמנהל של האתר.'
-        : 'שלחנו לך קישור. פתחו את המייל ולחצו עליו, והכניסה תתבצע כאן.';
-    });
   }
 
   // ---------- המסך הראשי ----------
@@ -225,7 +209,6 @@
         <div class="adm-top__brand"><span class="adm-top__mark"></span><span>אזור ניהול</span><b>${esc(brand())}</b></div>
         <div class="adm-top__actions">
           <button class="adm-btn adm-btn--ghost adm-btn--sm" data-act="view">צפייה באתר</button>
-          ${S.LIVE ? '<button class="adm-btn adm-btn--ghost adm-btn--sm" data-act="logout">יציאה</button>' : ''}
         </div>
       </header>
       ${S.LIVE ? '' : '<p class="adm-demo"><b>מצב הדגמה.</b> הפניות והשינויים נשמרים רק בדפדפן הזה. אחרי חיבור ל-Supabase הכל נשמר בענן, ועובד מכל מכשיר.</p>'}
@@ -248,7 +231,6 @@
     root.addEventListener('click', async e => {
       const act = e.target.closest('[data-act]')?.dataset.act;
       if (act === 'view') closeAdmin();
-      if (act === 'logout') { await sb.auth.signOut(); location.href = 'index.html'; }
       if (act === 'save') save();
       if (act === 'discard') { location.reload(); }
     });
@@ -585,15 +567,33 @@
   }
   root.innerHTML = '<div class="adm-login"><p class="adm-empty">טוען...</p></div>';
   try {
-    await loadScript(SUPABASE_JS);
-    sb = window.supabase.createClient(S.CFG.supabaseUrl, S.CFG.supabaseKey);
+    // קודם העותק שבאתר עצמו, ואם אין, מהרשת
+    await loadScript('../supabase.min.js').catch(() => loadScript(SUPABASE_JS));
+    sb = window.supabase.createClient(S.CFG.supabaseUrl, S.CFG.supabaseKey, { auth: { storageKey: 'tzomet-admin-auth' } });
   } catch {
-    root.innerHTML = '<div class="adm-login"><p class="adm-empty">לא הצלחנו להתחבר. בדקו את החיבור לאינטרנט ונסו שוב.</p></div>';
+    renderLogin('לא הצלחנו להתחבר. בדקו את החיבור לאינטרנט ונסו שוב.');
     return;
   }
-  const { data } = await sb.auth.getSession();
-  if (data.session) renderApp(); else renderLogin();
-  sb.auth.onAuthStateChange((event, session) => {
-    if (event === 'SIGNED_IN' && session && !root.querySelector('.adm-top')) renderApp();
-  });
+  try {
+    const key = new URLSearchParams(location.search).get('k');
+    let { data: { session } } = await sb.auth.getSession();
+    if (!session && key) {
+      const { data, error } = await sb.auth.signInAnonymously();
+      if (error) throw error;
+      session = data.session;
+    }
+    if (!session) { renderLogin(); return; }
+    if (key) {
+      const { data: ok, error } = await sb.rpc('tz_claim_admin', { p_key: key });
+      if (error) throw error;
+      if (!ok) { renderLogin('הקישור הזה לא תקין. בדוק שהעתקת אותו עד הסוף.'); return; }
+      // מורידים את המפתח מהכתובת, כדי שלא יישאר בהיסטוריה
+      history.replaceState(null, '', location.pathname + '?admin');
+    }
+    const { data: isAdmin } = await sb.rpc('tz_is_admin');
+    if (!isAdmin) { renderLogin(); return; }
+    renderApp();
+  } catch {
+    renderLogin('הכניסה לא הצליחה. נסו שוב בעוד רגע.');
+  }
 })();

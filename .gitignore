@@ -1,3 +1,4 @@
 .claude/
 *.log
 setup-link.sql
+hatzomet/supabase/admin-link.sql
