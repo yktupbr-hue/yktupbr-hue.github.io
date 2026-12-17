@@ -244,12 +244,15 @@
     const parts = path.split('/').filter(Boolean);
     return { parts, params: new URLSearchParams(query || '') };
   }
-  const extraNav = () => (BP.extraNav || []).slice(0, 1);
-  const navTables = () => BP.tables.slice(0, 3 - extraNav().length);
+  const extraNav = () => (BP.extraNav || []).slice(0, BP.navOrder ? 3 : 1);
+  const navTables = () => BP.navOrder ? BP.tables.filter(t => BP.navOrder.includes(t.id)) : BP.tables.slice(0, 3 - extraNav().length);
   function navHtml(active) {
+    let mid = navTables().map(t => ({ href: `#/t/${t.id}`, icon: t.icon || 'list', label: t.label, key: t.id }))
+      .concat(extraNav().map(n => ({ href: `#/x/${n.view}`, icon: n.icon || 'chart', label: n.label, key: 'x-' + n.view })));
+    // סדר מפורש בסרגל התחתון, כשהוגדר בקובץ המבנה
+    if (BP.navOrder) mid = BP.navOrder.map(k => mid.find(i => i.key === k || i.key === 'x-' + k)).filter(Boolean);
     const items = [{ href: '#/', icon: 'home', label: 'בית', key: 'home' }]
-      .concat(navTables().map(t => ({ href: `#/t/${t.id}`, icon: t.icon || 'list', label: t.label, key: t.id })))
-      .concat(extraNav().map(n => ({ href: `#/x/${n.view}`, icon: n.icon || 'chart', label: n.label, key: 'x-' + n.view })))
+      .concat(mid)
       .concat(BP.tables.length > navTables().length ? [{ href: '#/more', icon: 'list', label: 'עוד', key: 'more' }] : [])
       .concat([{ href: '#/settings', icon: 'settings', label: 'הגדרות', key: 'settings' }]);
     return `<nav class="nav" aria-label="ניווט">${items.map(i => `<a href="${i.href}" class="${i.key === active ? 'on' : ''}" aria-label="${esc(i.label)}">${icon(i.icon)}<span>${esc(i.label)}</span></a>`).join('')}</nav>`;

@@ -215,6 +215,62 @@
     </article>`;
   }
 
+
+  // ---------- לו"ז יומי ----------
+  // #/x/day?d=YYYY-MM-DD : כל השיעורים של היום לפי שעות, עם הפסקות בין שיעור לשיעור, ומעבר בין ימים בשבוע
+  const DAY_LETTERS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+  const parseDay = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : startOfDay(new Date()); };
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const gapText = m => m >= 60 ? `${Math.floor(m / 60)} ש׳${m % 60 ? ` ו-${m % 60} דק׳` : ''}` : `${m} דק׳`;
+  LA.view('day', params => {
+    const day = parseDay(params.get('d'));
+    const key = dayKey(day), todayK = dayKey(new Date());
+    const all = rows('lessons');
+    const ofDay = k => all.filter(l => dayKey(new Date(l.when)) === k);
+    const list = ofDay(key).sort((a, b) => new Date(a.when) - new Date(b.when));
+    const active = list.filter(l => l.status !== CANCELED);
+    const weekStart = addDays(day, -day.getDay());
+    const week = [...Array(7)].map((_, i) => addDays(weekStart, i));
+    const teachMin = active.reduce((a, l) => a + (lessonMinutes(l) || 30), 0);
+    const endOf = l => new Date(new Date(l.when).getTime() + (lessonMinutes(l) || 30) * 60000);
+    let html = '', lastEnd = null;
+    for (const l of list) {
+      const s = student(l.student) || {};
+      const start = new Date(l.when), end = endOf(l);
+      const canceled = l.status === CANCELED;
+      if (!canceled && lastEnd) {
+        const gap = Math.round((start - lastEnd) / 60000);
+        if (gap > 0) html += `<div class="day__gap">${gap >= 30 ? '☕ ' : ''}הפסקה ${gapText(gap)} <bdi dir="ltr">${hm(lastEnd)}–${hm(start)}</bdi></div>`;
+        else if (gap < 0) html += `<div class="day__gap day__gap--warn">⚠️ חפיפה של ${gapText(-gap)}</div>`;
+      }
+      const kind = kindOf(l);
+      html += `<article class="day__slot ${canceled ? 'is-off' : ''} ${l.status === HELD ? 'is-held' : ''}" style="--c:var(--c-${KIND_COLOR[kind] || 'gray'})">
+        <a class="day__time ltr" href="#/t/lessons/${h.esc(l.id)}"><b>${hm(start)}</b><small>${hm(end)}</small></a>
+        <a class="day__main" href="#/t/lessons/${h.esc(l.id)}"><b>${h.esc(s.name || 'תלמיד')}</b><small>${h.esc(kind)} · ${lessonMinutes(l) || '?'} דק׳${l.moved_from ? ' · הוזז' : ''}</small></a>
+        <span class="day__end">${l.status === PLANNED
+          ? `<button class="btn btn--primary btn--sm" data-set-status="${HELD}" data-t="lessons" data-id="${h.esc(l.id)}" >${h.icon('check')}התקיים</button>`
+          : chip(l.status, STATUS_COLOR[l.status] || 'gray')}</span>
+      </article>`;
+      if (!canceled) lastEnd = !lastEnd || end > lastEnd ? end : lastEnd;
+    }
+    const title = day.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
+    return `${h.top('לו"ז', key === todayK ? 'היום' : '')}
+      <div class="day__week">
+        <a class="icon-btn" href="#/x/day?d=${dayKey(addDays(weekStart, -7))}" aria-label="שבוע קודם">›</a>
+        ${week.map(d => { const k = dayKey(d), n = ofDay(k).filter(l => l.status !== CANCELED).length; return `<a class="day__d ${k === key ? 'on' : ''} ${k === todayK ? 'is-today' : ''}" href="#/x/day?d=${k}"><small>${DAY_LETTERS[d.getDay()]}</small><b>${d.getDate()}</b><em>${n ? n : ''}</em></a>`; }).join('')}
+        <a class="icon-btn" href="#/x/day?d=${dayKey(addDays(weekStart, 7))}" aria-label="שבוע הבא">‹</a>
+      </div>
+      <div class="day__head">
+        <h2>${h.esc(title)}</h2>
+        ${key !== todayK ? `<a class="chip-btn" href="#/x/day">היום</a>` : ''}
+      </div>
+      ${active.length ? `<p class="muted day__sum">${active.length === 1 ? 'שיעור אחד' : `${active.length} שיעורים`} · <bdi dir="ltr">${hm(new Date(active[0].when))}–${hm(lastEnd)}</bdi> · הוראה: ${gapText(teachMin)}</p>` : ''}
+      <div class="day__list">${html || `<div class="empty"><b>אין שיעורים ביום הזה</b>אפשר לבחור יום אחר למעלה, או להוסיף שיעור.</div>`}</div>
+      <p class="muted" style="text-align:center;margin-top:14px"><a href="#/t/lessons">כל השיעורים כרשימה</a></p>
+      <a class="fab" href="#/t/lessons/new">${h.icon('plus')}שיעור חדש</a>`;
+  });
+
   // ---------- 2. דשבורד ----------
   LA.view('home', () => {
     const now = new Date();
@@ -252,7 +308,7 @@
         <a class="chip-btn on" href="#/x/write?id=new">${h.icon('edit')}כתיבת תווים</a>
         <a class="chip-btn" href="#/t/sheets">${h.icon('file')}ספריית תווים</a>
       </div>
-      <section class="section"><div class="section__head"><h2>השיעורים של היום</h2><a href="#/t/lessons">כל השיעורים</a></div>
+      <section class="section"><div class="section__head"><h2>השיעורים של היום</h2><a href="#/x/day">ללו"ז המלא</a></div>
         ${today.length ? today.map(lessonCard).join('') : `<div class="empty"><b>אין שיעורים היום</b>${next[0] ? `השיעור הבא: ${h.esc((student(next[0].student) || {}).name || '')}, ${h.esc(h.relDay(next[0].when))} ב-${h.esc(timeOf(next[0].when))}` : 'אפשר להוסיף תלמיד עם יום ושעה קבועים, והשיעורים ייווצרו לבד.'}</div>`}
       </section>
 

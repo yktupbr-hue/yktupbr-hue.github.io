@@ -393,3 +393,34 @@ h1, h2, h3 { font-family: var(--font-head); font-weight: var(--head-weight); lin
 }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* לו"ז יומי */
+.day__week { display: flex; align-items: center; gap: 4px; margin: 4px 0 12px; }
+.day__week .icon-btn { flex: none; font-size: 22px; text-decoration: none; }
+.day__d { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 0; border-radius: 14px; text-decoration: none; color: inherit; background: var(--surface, #fff); border: 2px solid transparent; }
+.day__d small { font-size: 12px; opacity: .7; }
+.day__d b { font-size: 17px; }
+.day__d em { font-style: normal; font-size: 11px; min-height: 14px; color: var(--accent, #ED7473); font-weight: 700; }
+.day__d.is-today { border-color: var(--accent, #ED7473); }
+.day__d.on { background: var(--accent, #ED7473); color: #fff; }
+.day__d.on em { color: #fff; }
+.day__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.day__head h2 { margin: 0; font-size: 20px; }
+.day__sum { margin: 4px 0 12px; }
+.day__list { display: flex; flex-direction: column; gap: 8px; }
+.day__slot { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--surface, #fff); box-shadow: 0 1px 3px rgba(0,0,0,.06); border-inline-start: 6px solid var(--c); }
+.day__slot a { color: inherit; text-decoration: none; }
+.day__time { flex: none; display: flex; flex-direction: column; align-items: center; min-width: 52px; }
+.day__time b { font-size: 18px; }
+.day__time small { font-size: 12px; opacity: .6; }
+.day__main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.day__main b { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.day__main small { opacity: .7; font-size: 13px; }
+.day__end { flex: none; }
+.day__slot.is-held { opacity: .75; }
+.day__slot.is-off { opacity: .45; }
+.day__slot.is-off .day__main b { text-decoration: line-through; }
+.day__gap { text-align: center; font-size: 13px; opacity: .7; padding: 2px 0; }
+.day__gap--warn { color: var(--c-red); opacity: 1; font-weight: 700; }
+.day__end .btn { padding: 6px 10px; min-height: 0; font-size: 13px; gap: 4px; box-shadow: none; }
+.day__end .btn svg { width: 15px; height: 15px; }
