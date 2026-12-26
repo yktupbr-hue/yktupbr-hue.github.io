@@ -5,6 +5,6 @@
 window.SITE_CONFIG = {
   // טיוטה: באינטרנט הטופס סגור ואין כניסת מנהל. במחשב המקומי הכול פתוח. לפני פתיחת ההזמנות משנים ל-false.
   draft: true,
-  supabaseUrl: '',
-  supabaseKey: ''
+  supabaseUrl: 'https://xyhfhlzusjlppwyqkpos.supabase.co',
+  supabaseKey: 'sb_publishable_yP7LBBPItzcOHzyuQLTTnw_ZDUQewBx'
 };

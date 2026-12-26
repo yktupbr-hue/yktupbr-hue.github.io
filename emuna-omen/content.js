@@ -139,7 +139,7 @@
 
   async function loadContent() {
     if (!LIVE) return readJSON(STORE.content, {});
-    const res = await fetch(`${CFG.supabaseUrl}/rest/v1/site_content?select=key,value`, { headers: headers() });
+    const res = await fetch(`${CFG.supabaseUrl}/rest/v1/eo_site_content?select=key,value`, { headers: headers(), signal: AbortSignal.timeout(10000) });
     if (!res.ok) throw new Error('content ' + res.status);
     const rows = await res.json();
     return Object.fromEntries(rows.map(r => [r.key, r.value]));
@@ -152,7 +152,7 @@
       if (!writeJSON(STORE.leads, leads)) throw new Error('storage');
       return;
     }
-    const res = await fetch(`${CFG.supabaseUrl}/rest/v1/leads`, {
+    const res = await fetch(`${CFG.supabaseUrl}/rest/v1/eo_leads`, {
       method: 'POST',
       headers: { ...headers(), Prefer: 'return=minimal' },
       body: JSON.stringify(lead)
@@ -220,13 +220,15 @@
   // ---------- טעינה ----------
   async function init() {
     collectDefaults();
+    // הטופס מוכן מיד, עוד לפני שהתוכן מגיע מהענן, כדי שהזמנה לא תלך לאיבוד ברשת איטית
+    setupForm();
     try { Object.assign(state, await loadContent()); } catch { /* נשארים עם התוכן המקורי */ }
     apply(state);
-    setupForm();
 
     if (DRAFT) {
       document.querySelectorAll('.admin-link').forEach(el => { el.hidden = true; });
-      return;
+      // בטיוטה אפשר להיכנס לניהול רק בקישור האישי, אחרי שיש חיבור לענן
+      if (!LIVE) return;
     }
     if (new URLSearchParams(location.search).has('admin')) {
       const css = document.createElement('link');

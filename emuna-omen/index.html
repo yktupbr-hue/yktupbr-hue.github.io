@@ -20,11 +20,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=8">
   <script>document.documentElement.classList.add('js');</script>
-  <script src="config.js?v=6"></script>
-  <script src="content.js?v=6" defer></script>
-  <script src="script.js?v=6" defer></script>
+  <script src="config.js?v=8"></script>
+  <script src="content.js?v=8" defer></script>
+  <script src="script.js?v=8" defer></script>
 </head>
 <body>
   <header class="nav-wrap">
@@ -197,7 +197,7 @@
           </ol>
           <a class="btn btn--ghost" data-edit-wa data-show-if="contact.whatsapp" href="#order" target="_blank" rel="noopener" hidden><span data-edit="order.wa" data-label="כפתור וואטסאפ">להזמנה בוואטסאפ</span></a>
         </div>
-        <form class="lead" id="lead-form" novalidate>
+        <form class="lead" id="lead-form" method="post" novalidate>
           <h3 class="lead__title" data-edit="form.title" data-label="כותרת הטופס">פרטי ההזמנה</h3>
           <label class="lead__field"><span>שם</span><input name="name" type="text" autocomplete="name" maxlength="80" required></label>
           <label class="lead__field"><span>טלפון</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required dir="ltr"></label>
