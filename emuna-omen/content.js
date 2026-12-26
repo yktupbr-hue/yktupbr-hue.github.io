@@ -72,17 +72,27 @@
       select.replaceChildren(...items.map(([v, t]) => new Option(t, v)));
       if (items.some(([v]) => v === keep)) select.value = keep;
     };
-    fill(part('pack'), PACKS.filter(p => String(current(p + '.name') || '').trim()).map(p => [p, `${current(p + '.name')}, ${current(p + '.price')}`]));
+    fill(part('pack'), PACKS.filter(p => String(current(p + '.name') || '').trim()).map(p => [p, `${current(p + '.name')}, ${current(p + '.price')}`])
+      .concat(String(current('support.name') || '').trim() ? [['support', current('support.name')]] : []));
     const places = String(current('ship.places') || '').split(',').map(s => s.trim()).filter(Boolean);
     fill(part('ship'), [...places.map(p => ['איסוף עצמי: ' + p, 'איסוף עצמי: ' + p]), ['delivery', `משלוח לנקודת איסוף, ${current('ship.price')}`]]);
     updateTotal();
   }
 
   const quantity = () => Math.min(99, Math.max(1, Math.floor(Number(part('qty').value)) || 1));
-  const total = () => amount(part('pack').value + '.price') * quantity() + (part('ship').value === 'delivery' ? amount('ship.price') : 0);
+  // תמיכה: סכום חופשי, בלי כמות ובלי איסוף או משלוח
+  const isSupport = () => part('pack').value === 'support';
+  const supportSum = () => Math.min(100000, Math.max(0, Math.floor(Number(part('sum').value)) || 0));
+  const total = () => isSupport() ? supportSum() : amount(part('pack').value + '.price') * quantity() + (part('ship').value === 'delivery' ? amount('ship.price') : 0);
   function updateTotal() {
-    form().querySelector('[data-addr]').hidden = part('ship').value !== 'delivery';
-    form().querySelector('.lead__total').textContent = `סך הכול: ${total()} ₪`;
+    const s = isSupport();
+    form().querySelector('.lead__qty').hidden = s;
+    form().querySelector('.lead__row').classList.toggle('lead__row--one', s);
+    form().querySelector('[data-sum]').hidden = !s;
+    form().querySelector('.lead__submit span').textContent = s ? 'שליחה' : current('form.button');
+    form().querySelector('[data-ship]').hidden = s;
+    form().querySelector('[data-addr]').hidden = s || part('ship').value !== 'delivery';
+    form().querySelector('.lead__total').textContent = s && !total() ? '' : `סך הכול: ${total()} ₪`;
   }
 
   // מחילים שינויים על הדף
@@ -166,10 +176,10 @@
     if (!form) return;
     fillOrder();
     form.addEventListener('input', updateTotal);
-    document.querySelectorAll('[data-pick]').forEach(a => a.addEventListener('click', () => { part('pack').value = 'p' + a.dataset.pick; updateTotal(); }));
+    document.querySelectorAll('[data-pick]').forEach(a => a.addEventListener('click', () => { part('pack').value = a.dataset.pick === 'support' ? 'support' : 'p' + a.dataset.pick; updateTotal(); }));
     if (DRAFT) {
       form.addEventListener('submit', e => e.preventDefault());
-      form.querySelectorAll('input:not([name=qty]), textarea').forEach(el => { el.disabled = true; });
+      form.querySelectorAll('input:not([name=qty], [name=sum]), textarea').forEach(el => { el.disabled = true; });
       form.querySelector('.lead__submit').hidden = true;
       form.querySelector('.lead__closed').hidden = false;
       form.querySelector('.lead__privacy').hidden = true;
@@ -187,19 +197,21 @@
       const phone = field('phone').value.trim();
       if (!name) { say('איך קוראים לך?', true); field('name').focus(); return; }
       if (digits(phone).length < 9) { say('חסר מספר טלפון תקין', true); field('phone').focus(); return; }
-      const delivery = field('ship').value === 'delivery';
+      const support = isSupport();
+      if (support && !total()) { say('באיזה סכום לתמוך?', true); field('sum').focus(); return; }
+      const delivery = !support && field('ship').value === 'delivery';
       const address = field('address').value.trim();
       if (delivery && address.length < 4) { say('חסרה כתובת למשלוח', true); field('address').focus(); return; }
       const note = field('message').value.trim();
       const details = [
-        delivery ? `משלוח לנקודת איסוף ליד: ${address.slice(0, 150)}` : field('ship').value,
+        !support && (delivery ? `משלוח לנקודת איסוף ליד: ${address.slice(0, 150)}` : field('ship').value),
         `סך הכול: ${total()} ₪`,
         note && `הערה: ${note}`
       ].filter(Boolean).join(' | ');
       const lead = {
         name: name.slice(0, 80),
         phone: phone.slice(0, 20),
-        service: `${quantity()} × ${current(field('pack').value + '.name')}`.slice(0, 60),
+        service: (support ? String(current('support.name')) : `${quantity()} × ${current(field('pack').value + '.name')}`).slice(0, 60),
         message: details.slice(0, 1000)
       };
       button.disabled = true;
@@ -207,10 +219,11 @@
       try {
         await addLead(lead);
         form.querySelectorAll('.lead__row, .lead__field, .lead__submit, .lead__msg, .lead__privacy').forEach(el => { el.hidden = true; });
-        form.querySelector('.lead__done').hidden = false;
+        form.querySelector(support ? '.lead__done--support' : '.lead__done').hidden = false;
         const pay = form.querySelector('.lead__pay');
-        const link = payLink(total());
-        if (link) { pay.href = link; pay.hidden = false; form.querySelector('.lead__payhint').hidden = false; }
+        const own = String(current('support.link') || '').trim();
+        const link = support ? (own.startsWith('https://') ? own : '') : payLink(total());
+        if (link) { pay.href = link; pay.hidden = false; form.querySelector('.lead__payhint').hidden = support; }
       } catch {
         button.disabled = false;
         say('הפרטים לא נשלחו. בדקו את החיבור לאינטרנט ונסו שוב.', true);

@@ -10,6 +10,7 @@
   <meta name="site:pickup" data-edit-meta="ship.places" data-label="נקודות איסוף עצמי (מופרדות בפסיק)" data-type="long" content="בית המדרש, ירושלים, פתח תקווה, ברוכין">
   <meta name="site:ship-price" data-edit-meta="ship.price" data-label="מחיר משלוח לנקודת איסוף" content="25 ₪">
   <meta name="site:order-fixed" data-edit-meta="order.fixed" data-label="קישורי תשלום בסכום קבוע. בכל שורה: סכום = קישור. לדוגמה: 55 = https://..." data-type="long" content="">
+  <meta name="site:support-link" data-edit-meta="support.link" data-label="קישור תשלום לתמיכה, בסכום פתוח (ריק = חוזרים לתומך לתאם)" content="">
   <!-- טיוטה: להסיר את השורה הבאה כשפותחים את ההזמנות -->
   <meta name="robots" content="noindex, nofollow">
   <meta property="og:title" content="אמונה אמן על ספר שמות">
@@ -24,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
   <script>document.documentElement.classList.add('js');</script>
-  <script src="config.js?v=10"></script>
-  <script src="content.js?v=10" defer></script>
-  <script src="script.js?v=10" defer></script>
+  <script src="config.js?v=11"></script>
+  <script src="content.js?v=11" defer></script>
+  <script src="script.js?v=11" defer></script>
 </head>
 <body>
   <header class="nav-wrap">
@@ -135,7 +136,7 @@
             <div class="shelf" aria-hidden="true"><i class="sp sp--3"></i></div>
             <h3 data-edit="p1.name" data-label="חבילה 1, שם">ספר שמות</h3>
             <p class="offer__price" data-edit="p1.price" data-label="מחיר: ספר שמות">55 ₪</p>
-            <p class="offer__note" data-show-if="p1.note"><span data-edit="p1.note" data-label="חבילה 1, הערה"></span></p>
+            <p class="offer__note" data-show-if="p1.note"><span data-edit="p1.note" data-label="חבילה 1, הערה">בהדפסה בימים אלה</span></p>
             <a class="btn btn--primary" href="#order" data-pick="1"><span data-edit="p1.cta" data-label="חבילה 1, כפתור">להזמנת הספר</span></a>
           </article>
           <article class="offer rv">
@@ -154,6 +155,11 @@
           </article>
         </div>
         <div class="singles rv"><p data-edit="offers.single" data-label="שורה לפני הספרים הנפרדים">אפשר להזמין גם רק אחד מהספרים הקודמים:</p><ul><li><span data-edit="p4.name" data-label="ספר נפרד 1, שם">ספר בראשית</span> <b data-edit="p4.price" data-label="מחיר: ספר בראשית">65 ₪</b> <a href="#order" data-pick="4" aria-label="להזמנת ספר בראשית"><span data-edit="offers.single_cta" data-label="קישור להזמנת ספר נפרד">להזמנה</span></a></li><li><span data-edit="p5.name" data-label="ספר נפרד 2, שם">על המלחמה ופורים</span> <b data-edit="p5.price" data-label="מחיר: על המלחמה ופורים">65 ₪</b> <a href="#order" data-pick="5" aria-label="להזמנת על המלחמה ופורים"><span data-edit="offers.single_cta" data-label="קישור להזמנת ספר נפרד">להזמנה</span></a></li></ul></div>
+        <div class="support rv" id="support" data-show-if="support.name">
+          <div><h3 data-edit="support.name" data-label="תמיכה, כותרת (ריק = לא מופיע)">תמיכה בפרויקט</h3>
+          <p data-edit="support.text" data-label="תמיכה, הסבר" data-type="long">אפשר גם לתמוך בהוצאת הספרים, בכל סכום שתבחרו.</p></div>
+          <a class="btn btn--ghost" href="#order" data-pick="support"><span data-edit="support.cta" data-label="תמיכה, כפתור">לתמיכה בפרויקט</span></a>
+        </div>
       </div>
     </section>
 
@@ -167,7 +173,7 @@
 <details class="faq__item"><summary><span data-edit="f1.q" data-label="שאלה 1">לאיזה חלק בסדרה שייך הספר?</span></summary><p data-edit="f1.a" data-label="תשובה 1" data-type="long">זה הספר השלישי בשם "אמונה אמן". הראשון עסק במלחמה ובפורים, השני בספר בראשית, והספר הזה בספר שמות.</p></details>
 <details class="faq__item"><summary><span data-edit="f2.q" data-label="שאלה 2">מתי נכתבו המאמרים?</span></summary><p data-edit="f2.a" data-label="תשובה 2" data-type="long">רוב דברי התורה שבספר נכתבו בתוך שנות המלחמה, ונערכו מחדש לקראת ההוצאה כדי לנסח אותם בבהירות רבה יותר.</p></details>
 <details class="faq__item"><summary><span data-edit="f3.q" data-label="שאלה 3">למה יש בספר על שמות גם מאמרים לפורים?</span></summary><p data-edit="f3.a" data-label="תשובה 3" data-type="long">פורים חל בתקופה שבה קוראים את ספר שמות. המאמרים האלה נכתבו לפני המלחמה, ונשלחו בזמנם לחיילים. אלה מאמרים אחרים, משנים אחרות, ולא המאמרים שבספר על המלחמה ופורים.</p></details>
-<details class="faq__item"><summary><span data-edit="f4.q" data-label="שאלה 4">זה ספר מודפס?</span></summary><p data-edit="f4.a" data-label="תשובה 4" data-type="long">כן, ספר מודפס.</p></details>
+<details class="faq__item"><summary><span data-edit="f4.q" data-label="שאלה 4">זה ספר מודפס?</span></summary><p data-edit="f4.a" data-label="תשובה 4" data-type="long">כן. הספר נמצא עכשיו בהדפסה, וכשיהיה מוכן ניצור קשר עם המזמינים לתיאום המסירה.</p></details>
 <details class="faq__item"><summary><span data-edit="f5.q" data-label="שאלה 5">איך מקבלים את הספר?</span></summary><p data-edit="f5.a" data-label="תשובה 5" data-type="long">אפשר לאסוף בבית המדרש, בירושלים, בפתח תקווה או בברוכין. אפשר גם להזמין משלוח של חברת צ'יטה לנקודת איסוף קרובה לכתובת שלכם, ב-25 ₪.</p></details>
 <details class="faq__item"><summary><span data-edit="f6.q" data-label="שאלה 6">איך משלמים?</span></summary><p data-edit="f6.a" data-label="תשובה 6" data-type="long">באשראי, בביט או בהעברה בנקאית.</p></details>
 <details class="faq__item" id="toc"><summary><span data-edit="toc.title1" data-label="סדר המאמרים, כותרת">מה סדר המאמרים בספר?</span></summary><div class="toc__list">
@@ -209,7 +215,8 @@
             <label class="lead__field"><span>מה להזמין</span><select name="pack"></select></label>
             <label class="lead__field lead__qty"><span>כמות</span><input name="qty" type="number" inputmode="numeric" min="1" max="99" value="1"></label>
           </div>
-          <label class="lead__field"><span>איך לקבל</span><select name="ship"></select></label>
+          <label class="lead__field" data-sum hidden><span>סכום התמיכה בשקלים</span><input name="sum" type="number" inputmode="numeric" min="1" max="100000" step="1"></label>
+          <label class="lead__field" data-ship><span>איך לקבל</span><select name="ship"></select></label>
           <label class="lead__field" data-addr hidden><span>כתובת, כדי למצוא נקודת איסוף קרובה</span><input name="address" type="text" autocomplete="street-address" maxlength="150"></label>
           <label class="lead__field"><span>הערה (לא חובה)</span><textarea name="message" rows="2" maxlength="1000"></textarea></label>
           <p class="lead__total" aria-live="polite"></p>
@@ -219,6 +226,7 @@
           <p class="lead__msg" role="status" aria-live="polite"></p>
           <p class="lead__closed" hidden data-edit="form.closed" data-label="הודעה כשההזמנות סגורות">ההזמנות ייפתחו בקרוב</p>
           <p class="lead__done" hidden data-edit="form.success" data-label="הודעה אחרי שליחה">ההזמנה התקבלה, תודה. ניצור איתכם קשר לתיאום התשלום והמסירה.</p>
+          <p class="lead__done lead__done--support" hidden data-edit="support.success" data-label="הודעה אחרי שליחת תמיכה">תודה על התמיכה. ניצור איתכם קשר לתיאום.</p>
           <p class="lead__payhint" hidden data-edit="form.payhint" data-label="הסבר לפני התשלום">דף התשלום ייפתח על הסכום הזה.</p>
           <a class="btn btn--primary lead__pay" target="_blank" rel="noopener" hidden><span data-edit="order.pay" data-label="כפתור תשלום (אחרי ההזמנה)">למעבר לתשלום</span></a>
         </form>

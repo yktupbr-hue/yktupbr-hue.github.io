@@ -157,6 +157,10 @@ figcaption { font-size: 15px; }
 .singles b { color: var(--yellow); }
 .singles a { display: inline-block; padding: 10px 6px; font: 400 16px/1.4 var(--font-body); }
 
+.support { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; margin-top: 28px; padding: 22px 26px; border: 1px solid var(--line); border-radius: 26px; }
+.support h3 { font: 700 21px/1.3 var(--font-head); }
+.support p { color: var(--muted); }
+
 /* שאלות */
 .faq__grid { display: grid; gap: 28px; }
 .faq__item { border-radius: 22px; background: var(--surface); }
@@ -180,6 +184,8 @@ figcaption { font-size: 15px; }
 .lead input[type=tel] { text-align: right; }
 .lead :is(input, select, textarea):focus { outline: none; border-color: var(--yellow); }
 .lead__row { display: grid; grid-template-columns: 1fr 84px; gap: 10px; }
+.lead__row--one { grid-template-columns: 1fr; }
+.lead__total:empty { display: none; }
 .lead__total { font: 700 20px/1.3 var(--font-head); }
 .lead__trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .lead__msg:empty { display: none; }
