@@ -714,11 +714,20 @@
     }
     ws = mem[0].workspace;
     DB.settings = ws.settings || {};
-    const { data: recs, error } = await sb.from('records').select('id, table_name, data, created_at, updated_at').eq('workspace_id', ws.id);
-    if (error) throw error;
     DB.rows = {};
     for (const t of BP.tables) DB.rows[t.id] = [];
-    for (const r of recs) (DB.rows[r.table_name] || (DB.rows[r.table_name] = [])).push({ ...r.data, id: r.id, created_at: r.created_at, updated_at: r.updated_at });
+    // הענן מחזיר עד 1000 שורות בכל פעם, לכן ממשיכים עד שאין יותר
+    for (let last = ''; ;) {
+      let q = sb.from('records').select('id, table_name, data, created_at, updated_at').eq('workspace_id', ws.id).order('id').limit(1000);
+      if (last) q = q.gt('id', last);
+      const { data: recs, error } = await q;
+      if (error) throw error;
+      if (!recs.length) break;
+      for (const r of recs) (DB.rows[r.table_name] || (DB.rows[r.table_name] = [])).push({ ...r.data, id: r.id, created_at: r.created_at, updated_at: r.updated_at });
+      last = recs[recs.length - 1].id;
+    }
+    // החדש ראשון, כמו ברשומה חדשה שנוספת בראש הרשימה
+    for (const list of Object.values(DB.rows)) list.sort((x, y) => (x.created_at === y.created_at ? 0 : x.created_at < y.created_at ? 1 : -1));
   }
 
   // ---------- הפעלה ----------
