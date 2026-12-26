@@ -172,6 +172,7 @@
       form.querySelectorAll('input:not([name=qty]), textarea').forEach(el => { el.disabled = true; });
       form.querySelector('.lead__submit').hidden = true;
       form.querySelector('.lead__closed').hidden = false;
+      form.querySelector('.lead__privacy').hidden = true;
       return;
     }
     const field = n => form.querySelector(`[name="${n}"]`);
@@ -205,7 +206,7 @@
       say('שולח...');
       try {
         await addLead(lead);
-        form.querySelectorAll('.lead__row, .lead__field, .lead__submit, .lead__msg').forEach(el => { el.hidden = true; });
+        form.querySelectorAll('.lead__row, .lead__field, .lead__submit, .lead__msg, .lead__privacy').forEach(el => { el.hidden = true; });
         form.querySelector('.lead__done').hidden = false;
         const pay = form.querySelector('.lead__pay');
         const link = payLink(total());
@@ -225,8 +226,9 @@
     try { Object.assign(state, await loadContent()); } catch { /* נשארים עם התוכן המקורי */ }
     apply(state);
 
+    // הכניסה לניהול היא רק בקישור האישי, אז הקונים לא צריכים לראות קישור אליה
+    if (DRAFT || LIVE) document.querySelectorAll('.admin-link').forEach(el => { el.hidden = true; });
     if (DRAFT) {
-      document.querySelectorAll('.admin-link').forEach(el => { el.hidden = true; });
       // בטיוטה אפשר להיכנס לניהול רק בקישור האישי, אחרי שיש חיבור לענן
       if (!LIVE) return;
     }
