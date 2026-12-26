@@ -53,6 +53,33 @@
   const current = k => (k in state ? state[k] : defaults[k]);
   const safeImage = v => v === '' || /^(https:\/\/|data:image\/|assets\/)/.test(v);
 
+  // ---------- טופס ההזמנה: הספרים, האיסוף והסכום נבנים מהתוכן ----------
+  const PACKS = ['p1', 'p2', 'p3', 'p4', 'p5'];
+  const amount = k => Number((String(current(k) || '').match(/\d+(\.\d+)?/) || [0])[0]);
+  const form = () => document.getElementById('lead-form');
+  const part = n => form().querySelector(`[name="${n}"]`);
+  const payLink = () => { const l = String(current('order.link') || '').trim(); return /^https:\/\/\S+$/i.test(l) ? l : ''; };
+
+  function fillOrder() {
+    if (!form()) return;
+    const fill = (select, items) => {
+      const keep = select.value;
+      select.replaceChildren(...items.map(([v, t]) => new Option(t, v)));
+      if (items.some(([v]) => v === keep)) select.value = keep;
+    };
+    fill(part('pack'), PACKS.filter(p => String(current(p + '.name') || '').trim()).map(p => [p, `${current(p + '.name')}, ${current(p + '.price')}`]));
+    const places = String(current('ship.places') || '').split(',').map(s => s.trim()).filter(Boolean);
+    fill(part('ship'), [...places.map(p => ['איסוף עצמי: ' + p, 'איסוף עצמי: ' + p]), ['delivery', `משלוח לנקודת איסוף, ${current('ship.price')}`]]);
+    updateTotal();
+  }
+
+  const quantity = () => Math.min(99, Math.max(1, Math.floor(Number(part('qty').value)) || 1));
+  const total = () => amount(part('pack').value + '.price') * quantity() + (part('ship').value === 'delivery' ? amount('ship.price') : 0);
+  function updateTotal() {
+    form().querySelector('[data-addr]').hidden = part('ship').value !== 'delivery';
+    form().querySelector('.lead__total').textContent = `סך הכול: ${total()} ₪`;
+  }
+
   // מחילים שינויים על הדף
   function apply(map) {
     for (const [k, raw] of Object.entries(map || {})) {
@@ -85,14 +112,7 @@
     const filled = k => Boolean(String(current(k) || '').trim());
     document.querySelectorAll('[data-show-if]').forEach(el => { el.hidden = !filled(el.dataset.showIf); });
     document.querySelectorAll('[data-hide-if]').forEach(el => { el.hidden = filled(el.dataset.hideIf); });
-    // כפתורי ההזמנה: לתשלום כשיש קישור תקין, ואחרת לטופס
-    const link = String(current('order.link') || '').trim();
-    const payable = /^https:\/\/\S+$/i.test(link);
-    document.querySelectorAll('[data-order]').forEach(a => {
-      a.href = payable ? link : '#order';
-      if (payable) { a.target = '_blank'; a.rel = 'noopener'; } else { a.removeAttribute('target'); }
-      if (a.dataset.showIf === 'order.link') a.hidden = !payable;
-    });
+    fillOrder();
     // קישורי טלפון ווואטסאפ נבנים מהמספרים שבתוכן
     const phone = current('contact.phone');
     const wa = current('contact.whatsapp') || phone;
@@ -139,8 +159,12 @@
   function setupForm() {
     const form = document.getElementById('lead-form');
     if (!form) return;
+    fillOrder();
+    form.addEventListener('input', updateTotal);
+    document.querySelectorAll('[data-pick]').forEach(a => a.addEventListener('click', () => { part('pack').value = 'p' + a.dataset.pick; updateTotal(); }));
     if (DRAFT) {
-      form.querySelectorAll('input, select, textarea').forEach(el => { el.disabled = true; });
+      form.addEventListener('submit', e => e.preventDefault());
+      form.querySelectorAll('input:not([name=qty]), textarea').forEach(el => { el.disabled = true; });
       form.querySelector('.lead__submit').hidden = true;
       form.querySelector('.lead__closed').hidden = false;
       return;
@@ -157,18 +181,29 @@
       const phone = field('phone').value.trim();
       if (!name) { say('איך קוראים לך?', true); field('name').focus(); return; }
       if (digits(phone).length < 9) { say('חסר מספר טלפון תקין', true); field('phone').focus(); return; }
+      const delivery = field('ship').value === 'delivery';
+      const address = field('address').value.trim();
+      if (delivery && address.length < 4) { say('חסרה כתובת למשלוח', true); field('address').focus(); return; }
+      const note = field('message').value.trim();
+      const details = [
+        delivery ? `משלוח לנקודת איסוף ליד: ${address.slice(0, 150)}` : field('ship').value,
+        `סך הכול: ${total()} ₪`,
+        note && `הערה: ${note}`
+      ].filter(Boolean).join(' | ');
       const lead = {
         name: name.slice(0, 80),
         phone: phone.slice(0, 20),
-        service: field('service').value.slice(0, 60) || null,
-        message: field('message').value.trim().slice(0, 1000) || null
+        service: `${quantity()} × ${current(field('pack').value + '.name')}`.slice(0, 60),
+        message: details.slice(0, 1000)
       };
       button.disabled = true;
       say('שולח...');
       try {
         await addLead(lead);
-        form.querySelectorAll('.lead__field, .lead__submit, .lead__msg').forEach(el => { el.hidden = true; });
+        form.querySelectorAll('.lead__row, .lead__field, .lead__submit, .lead__msg').forEach(el => { el.hidden = true; });
         form.querySelector('.lead__done').hidden = false;
+        const pay = form.querySelector('.lead__pay');
+        if (payLink()) { pay.href = payLink(); pay.hidden = false; }
       } catch {
         button.disabled = false;
         say('הפרטים לא נשלחו. בדקו את החיבור לאינטרנט ונסו שוב.', true);

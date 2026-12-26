@@ -130,6 +130,27 @@ figcaption { font-size: 16px; }
 .js .rv .pane { fill: color-mix(in srgb, var(--ink) 80%, #000); transition: fill .9s ease var(--d); }
 .js .rv.in .pane { fill: var(--teal); }
 
+/* מחירים */
+.offers { padding-bottom: 0; }
+.offers__grid { display: grid; gap: 16px; }
+.offer { display: flex; flex-direction: column; align-items: flex-start; padding: 28px 26px; border-radius: 26px; background: var(--surface); }
+.shelf { display: flex; align-items: flex-end; gap: 5px; width: 100%; height: 178px; margin-bottom: 22px; border-bottom: 5px solid var(--yellow); }
+.sp { display: grid; place-items: center; writing-mode: vertical-rl; width: 46px; height: 160px; border-radius: 4px 4px 0 0; font: 700 19px/1 var(--font-head); color: var(--teal); background: var(--ink); }
+.sp--2 { height: 150px; color: #fff; background: var(--blue); }
+.sp--1 { height: 156px; color: var(--ink); background: color-mix(in srgb, var(--yellow) 55%, var(--wall)); }
+.offer h3 { font: 700 27px/1.2 var(--font-head); }
+.offer__price { font: 900 48px/1.1 var(--font-head); color: var(--yellow); margin-top: 6px; }
+.offer__note { color: var(--muted); }
+.offer .btn { margin-top: auto; }
+.offer .btn::before { content: none; }
+.offer__price, .offer__note { margin-bottom: 14px; }
+.offer__price:has(+ .offer__note:not([hidden])) { margin-bottom: 0; }
+.singles { margin-top: 28px; }
+.singles ul { display: flex; flex-wrap: wrap; gap: 4px 44px; margin-top: 4px; }
+.singles li { font: 700 21px/1.4 var(--font-head); }
+.singles b { color: var(--yellow); }
+.singles a { display: inline-block; padding: 10px 6px; font: 500 17px/1.4 var(--font-body); }
+
 /* שאלות */
 .faq__grid { display: grid; gap: 28px; }
 .faq__item { border-radius: 22px; background: var(--surface); }
@@ -155,10 +176,12 @@ figcaption { font-size: 16px; }
 .lead input, .lead select, .lead textarea { width: 100%; min-height: 50px; padding: 11px 16px; border: 2px solid var(--line); border-radius: 16px; color: inherit; background: #fff; font: 400 18px/1.4 var(--font-body); }
 .lead input[type=tel] { text-align: right; }
 .lead :is(input, select, textarea):focus { outline: none; border-color: var(--yellow); }
+.lead__row { display: grid; grid-template-columns: 1fr 84px; gap: 10px; }
+.lead__total { font: 700 23px/1.3 var(--font-head); }
 .lead__trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .lead__msg:empty { display: none; }
 .lead__msg--bad { color: #9c2b1c; font-weight: 700; }
-.lead :disabled { background: var(--surface); }
+.lead :is(input, textarea):disabled { background: var(--surface); }
 .lead__done, .lead__closed { font: 700 23px/1.4 var(--font-head); }
 
 .footer { padding: 24px 0 36px; font-size: 16px; }
@@ -174,6 +197,7 @@ figcaption { font-size: 16px; }
   .author__box, .order__box { width: calc(100% - 32px); }
   .quotes__grid { grid-template-columns: repeat(3, 1fr); }
   .quote--1 { grid-column: span 2; padding: 44px 42px; }
+  .offers__grid { grid-template-columns: repeat(3, 1fr); }
   .toc__list { columns: 2; column-gap: 64px; }
   .toc__row { break-inside: avoid; }
   .order__box { grid-template-columns: 1fr minmax(360px, 460px); padding: 64px max(40px, (100% - 1160px) / 2); }
