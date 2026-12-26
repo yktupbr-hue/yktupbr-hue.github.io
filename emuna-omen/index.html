@@ -9,21 +9,22 @@
   <meta name="site:wa-message" data-edit-meta="contact.wa_message" data-label="ההודעה המוכנה בוואטסאפ" data-type="long" content="שלום, אשמח להזמין את הספר אמונה אמן על ספר שמות">
   <meta name="site:pickup" data-edit-meta="ship.places" data-label="נקודות איסוף עצמי (מופרדות בפסיק)" data-type="long" content="הישיבה, ירושלים, פתח תקווה, ברוכין">
   <meta name="site:ship-price" data-edit-meta="ship.price" data-label="מחיר משלוח לנקודת איסוף" content="25 ₪">
-  <meta name="site:order-link" data-edit-meta="order.link" data-label="קישור לתשלום (מופיע אחרי שליחת ההזמנה, ריק = לא מופיע)" content="">
+  <meta name="site:order-link" data-edit-meta="order.link" data-label="קישור לתשלום (מופיע אחרי שליחת ההזמנה, ריק = לא מופיע)" content="https://app.upay.co.il/API6/s.php?m=Y056WVh0NVo3cjVrVWwvVFhqZmp6UT09">
   <!-- טיוטה: להסיר את השורה הבאה כשפותחים את ההזמנות -->
   <meta name="robots" content="noindex, nofollow">
   <meta property="og:title" content="אמונה אמן על ספר שמות">
   <meta property="og:description" content="רשמי אמונה בתורה, בחיים ובגאולה, מאת הרב נתן אופנר">
+  <meta property="og:image" content="https://yktupbr-hue.github.io/emuna-omen/assets/cover.jpg">
   <meta property="og:type" content="book">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <script>document.documentElement.classList.add('js');</script>
-  <script src="config.js?v=2"></script>
-  <script src="content.js?v=2" defer></script>
-  <script src="script.js?v=2" defer></script>
+  <script src="config.js?v=3"></script>
+  <script src="content.js?v=3" defer></script>
+  <script src="script.js?v=3" defer></script>
 </head>
 <body>
   <header class="nav-wrap">
@@ -41,34 +42,25 @@
   </header>
 
   <main id="top">
-    <section class="hero" data-section="פתיחה">
+    <section class="hero night" data-section="פתיחה">
       <div class="wrap hero__grid">
         <div class="hero__text">
           <p class="eyebrow" data-edit="hero.eyebrow" data-label="שורה קטנה מעל הכותרת">הרב נתן אופנר · על ספר שמות</p>
-          <h1 class="hero__title"><span data-edit="hero.title1" data-label="כותרת, מילה ראשונה">אמונה</span> <em data-edit="hero.title2" data-label="כותרת, מילה מודגשת">אֹמן</em></h1>
+          <h1 class="hero__title"><img data-edit-img="hero.title" data-label="שם הספר, באותיות של הכריכה" src="assets/title-white.png" alt="אמונה אמן" width="805" height="580"></h1>
           <p class="hero__sub" data-edit="hero.sub" data-label="כותרת משנה">רשמי אמונה בתורה, בחיים ובגאולה</p>
-          <p class="hero__lead" data-edit="hero.lead" data-label="משפט הסבר" data-type="long">35 מאמרים לפי סדר הפרשיות. רובם נכתבו בתוך שנות המלחמה, מתוך החיים שבתוכה.</p>
+          <p class="hero__lead" data-edit="hero.lead" data-label="משפט הסבר" data-type="long">ניסיון צנוע להקשיב למתרחש בלבבות ולקולות העדינים של הופעת הנשמה, העולים ובוקעים מתוכנו.</p>
           <p class="price"><b data-edit="p1.price">55 ₪</b> <span data-edit="hero.ship" data-label="ליד המחיר">באיסוף עצמי, או במשלוח לנקודת איסוף</span></p>
           <div class="hero__cta">
-            <a class="btn btn--primary" href="#order"><span data-edit="hero.cta1" data-label="כפתור ראשי">להזמנת הספר</span></a>
+            <a class="btn btn--paper" href="#order"><span data-edit="hero.cta1" data-label="כפתור ראשי">להזמנת הספר</span></a>
             <a class="btn btn--ghost" href="#quotes"><span data-edit="hero.cta2" data-label="כפתור משני">לקרוא קטעים מתוכו</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a>
           </div>
         </div>
         <div class="hero__art">
-          <div class="light" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <figure class="bookfig">
-            <div class="book" role="img" aria-label="איור של הספר אמונה אמן על חומש שמות, מאת נתן אופנר">
-              <div class="book__back"></div><div class="book__pages"></div><div class="book__spine"><span>אמונה אֹמן</span><small>שמות</small></div>
-              <div class="book__front">
-                <span class="book__sub">רשמי אמונה<br>בתורה, בחיים ובגאולה</span>
-                <span class="book__title">אמונה<br>אֹמן</span>
-                <span class="book__window"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-                <span class="book__vol">חומש שמות</span>
-                <span class="book__by">נתן אופנר</span>
-                <img class="book__img" data-edit-img="book.cover" data-label="כריכת הספר (מחליפה את האיור)" alt="" hidden>
-              </div>
+            <div class="book">
+              <div class="book__back"></div><div class="book__spine"></div>
+              <div class="book__front"><img class="book__img" data-edit-img="book.cover" data-label="כריכת הספר" src="assets/cover.jpg" alt="כריכת הספר אמונה אמן, חומש שמות, מאת נתן אופנר" width="900" height="1364"></div>
             </div>
-            <figcaption data-hide-if="book.cover" data-edit="hero.note" data-label="הערה מתחת לאיור הספר">איור. הכריכה עוד בעיצוב</figcaption>
           </figure>
         </div>
       </div>
@@ -79,8 +71,8 @@
         <div class="about__text rv">
           <p class="eyebrow" data-edit="about.eyebrow" data-label="שורה קטנה">על הספר</p>
           <h2 class="title"><span data-edit="about.title1" data-label="כותרת, התחלה">הספר שבו מתחילים</span> <em data-edit="about.title2" data-label="כותרת, מילים מודגשות">להתממש החלומות</em></h2>
-          <p data-edit="about.p1" data-label="פסקה 1" data-type="long">ספר שמות מתחיל בשעבוד ומגיע עד השראת השכינה במשכן. הרב נתן אופנר הולך בו פרשה אחר פרשה, ושואל מה הדרך הזאת אומרת לאדם ולעם שחיים היום.</p>
-          <p data-edit="about.p2" data-label="פסקה 2" data-type="long">רוב המאמרים נכתבו בתוך שנות המלחמה ונערכו מחדש לספר. בסופו נוספו מאמרים לפורים, ולימוד בדברי הרב קוק ב"עין איה".</p>
+          <p data-edit="about.p1" data-label="פסקה 1" data-type="long">המאמרים נולדו מסביב לפרשות ספר שמות ופורים. כולם נכתבו מתוך זיקה עמוקה לחברים שהתעלו השמיימה, ונערכו מתוך געגוע שרק הולך וגדל.</p>
+          <p data-edit="about.p2" data-label="פסקה 2" data-type="long">יש בספר 35 מאמרים, ורובם נכתבו בתוך שנות המלחמה. בסופו לימוד בדברי הרב קוק ב"עין איה".</p>
         </div>
         <figure class="about__quote rv">
           <blockquote data-edit="about.quote" data-label="ציטוט מהפתיחה" data-type="long">ספר שמות מראה לנו כמה הדרך ארוכה, כמה לעתים שוכחים את החלום, וכמה פתרונו מוסיף רבדים שעליהם לא חלמנו, כמו מתן תורה ומקדש.</blockquote>
@@ -130,7 +122,7 @@
     </section>
 
     <section class="author" id="author" data-section="המחבר והסדרה">
-      <div class="author__box">
+      <div class="author__box night torn">
         <div class="author__grid">
           <div class="author__text">
             <p class="eyebrow" data-edit="author.eyebrow" data-label="שורה קטנה">המחבר</p>
@@ -159,21 +151,21 @@
         </div>
         <div class="offers__grid">
           <article class="offer rv">
-            <div class="shelf" aria-hidden="true"><i class="sp sp--3">שמות</i></div>
+            <div class="shelf" aria-hidden="true"><i class="sp sp--3"></i></div>
             <h3 data-edit="p1.name" data-label="חבילה 1, שם">ספר שמות</h3>
             <p class="offer__price" data-edit="p1.price" data-label="מחיר: ספר שמות">55 ₪</p>
             <p class="offer__note" data-show-if="p1.note"><span data-edit="p1.note" data-label="חבילה 1, הערה"></span></p>
             <a class="btn btn--primary" href="#order" data-pick="1"><span data-edit="p1.cta" data-label="חבילה 1, כפתור">להזמנת הספר</span></a>
           </article>
           <article class="offer rv">
-            <div class="shelf" aria-hidden="true"><i class="sp sp--3">שמות</i><i class="sp sp--2">בראשית</i></div>
+            <div class="shelf" aria-hidden="true"><i class="sp sp--3"></i><i class="sp sp--2">בראשית</i></div>
             <h3 data-edit="p2.name" data-label="חבילה 2, שם">שמות ובראשית</h3>
             <p class="offer__price" data-edit="p2.price" data-label="מחיר: שמות ובראשית">110 ₪</p>
             <p class="offer__note" data-show-if="p2.note"><span data-edit="p2.note" data-label="חבילה 2, הערה">10 ₪ פחות מקנייה בנפרד</span></p>
             <a class="btn btn--ghost" href="#order" data-pick="2"><span data-edit="p2.cta" data-label="חבילה 2, כפתור">להזמנת החבילה</span></a>
           </article>
           <article class="offer rv">
-            <div class="shelf" aria-hidden="true"><i class="sp sp--3">שמות</i><i class="sp sp--2">בראשית</i><i class="sp sp--1">המלחמה ופורים</i></div>
+            <div class="shelf" aria-hidden="true"><i class="sp sp--3"></i><i class="sp sp--2">בראשית</i><i class="sp sp--1">המלחמה ופורים</i></div>
             <h3 data-edit="p3.name" data-label="חבילה 3, שם">כל שלושת הספרים</h3>
             <p class="offer__price" data-edit="p3.price" data-label="מחיר: כל שלושת הספרים">160 ₪</p>
             <p class="offer__note" data-show-if="p3.note"><span data-edit="p3.note" data-label="חבילה 3, הערה">25 ₪ פחות מקנייה בנפרד</span></p>
@@ -201,7 +193,7 @@
       </div>
     </section>
 
-    <section class="order" id="order" data-section="הזמנה">
+    <section class="order night torn torn--top" id="order" data-section="הזמנה">
       <div class="order__box">
         <div class="order__text">
           <p class="eyebrow" data-edit="order.eyebrow" data-label="שורה קטנה">איך מזמינים</p>
@@ -230,6 +222,7 @@
           <p class="lead__msg" role="status" aria-live="polite"></p>
           <p class="lead__closed" hidden data-edit="form.closed" data-label="הודעה כשההזמנות סגורות">ההזמנות ייפתחו בקרוב</p>
           <p class="lead__done" hidden data-edit="form.success" data-label="הודעה אחרי שליחה">ההזמנה התקבלה. ניצור איתכם קשר לתיאום.</p>
+          <p class="lead__payhint" hidden data-edit="form.payhint" data-label="הסבר לפני התשלום">בדף התשלום בוחרים אשראי או ביט, ורושמים בשדה "סכום" את הסכום שכתוב כאן.</p>
           <a class="btn btn--primary lead__pay" target="_blank" rel="noopener" hidden><span data-edit="order.pay" data-label="כפתור תשלום (אחרי ההזמנה)">למעבר לתשלום</span></a>
         </form>
       </div>

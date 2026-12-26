@@ -203,7 +203,7 @@
         form.querySelectorAll('.lead__row, .lead__field, .lead__submit, .lead__msg').forEach(el => { el.hidden = true; });
         form.querySelector('.lead__done').hidden = false;
         const pay = form.querySelector('.lead__pay');
-        if (payLink()) { pay.href = payLink(); pay.hidden = false; }
+        if (payLink()) { pay.href = payLink(); pay.hidden = false; form.querySelector('.lead__payhint').hidden = false; }
       } catch {
         button.disabled = false;
         say('הפרטים לא נשלחו. בדקו את החיבור לאינטרנט ונסו שוב.', true);

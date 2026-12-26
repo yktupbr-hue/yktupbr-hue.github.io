@@ -1,15 +1,16 @@
-/* אמונה אמן. הצבעים מהלוגו של רעותא: גג עץ, קירות שמנת, מגדל חום, ואור בחלונות. */
+/* אמונה אמן. הצבעים והחומרים מכריכת הספר: סגול לילה, קווי אור, ונייר קרוע. */
 :root {
-  --ink: #3a2c26;      /* כהה: כותרות, טקסט, רקעים כהים */
-  --blue: #6f6156;     /* משני: חום המגדל */
-  --yellow: #a05a2c;   /* הדגשה: עץ הגג */
-  --teal: #f3d27a;     /* האור בחלונות */
-  --bg: #fffefa;
-  --wall: #f7f6dc;
-  --surface: color-mix(in srgb, var(--wall) 55%, var(--bg));
-  --muted: color-mix(in srgb, var(--ink) 82%, var(--bg));
+  --ink: #2c2539;      /* סגול לילה: כותרות, טקסט, רקעים כהים */
+  --blue: #6a62a3;     /* קווי האור הכהים */
+  --yellow: #50468c;   /* הדגשה: כפתורים ומילים מודגשות */
+  --teal: #c5bff0;     /* קווי האור הבהירים */
+  --lamp: #f5d581;     /* האור בחלונות בית המדרש */
+  --bg: #fbfaf8;       /* הנייר */
+  --wall: #ebe8f5;
+  --surface: color-mix(in srgb, var(--wall) 62%, var(--bg));
+  --muted: color-mix(in srgb, var(--ink) 80%, var(--bg));
   --line: color-mix(in srgb, var(--ink) 16%, transparent);
-  --on-dark: #fbf8ea;
+  --on-dark: #fbfaf8;
   --font-head: 'Frank Ruhl Libre', 'David', serif;
   --font-body: 'Heebo', Arial, sans-serif;
   --shadow: 0 30px 70px -20px color-mix(in srgb, var(--ink) 34%, transparent);
@@ -17,19 +18,28 @@
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; scroll-padding-top: 60px; }
-body { font: 400 18px/1.7 var(--font-body); color: var(--ink); background: var(--bg); overflow-x: clip; }
+body { font: 400 18px/1.7 var(--font-body); color: var(--ink); background: var(--bg) url(assets/paper.webp) 0 0 / 820px; overflow-x: clip; }
 img, svg { max-width: 100%; }
 a { color: inherit; }
 p { text-wrap: pretty; }
 ul, ol { list-style: none; padding: 0; }
 :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
 .wrap { width: min(1160px, 100% - 40px); margin-inline: auto; }
-section { padding: 64px 0; }
+section { padding: 64px 0; position: relative; }
+/* הלילה של הכריכה */
+.night { color: var(--on-dark); background: var(--ink) url(assets/night.webp) center top / 1360px; }
+.night .eyebrow, .night .title em { color: var(--teal); }
+.night .title em::after { background: var(--blue); }
+/* שוליים של נייר קרוע, מהכריכה */
+.torn::before, .torn::after { content: ''; position: absolute; z-index: 1; inset-inline: 0; height: 18px; background: var(--bg); -webkit-mask: url(assets/torn.svg) 0 0 / 900px 100% repeat-x; mask: url(assets/torn.svg) 0 0 / 900px 100% repeat-x; }
+.torn::before { top: -1px; }
+.torn::after { bottom: -1px; transform: rotate(180deg); }
+.torn--top::after { content: none; }
 
 .eyebrow { font-size: 16px; font-weight: 700; color: var(--yellow); margin-bottom: 10px; }
 .title { font: 900 clamp(36px, 5vw, 60px)/1.1 var(--font-head); text-wrap: balance; }
-.title em, .hero__title em { font-style: normal; color: var(--yellow); display: inline-block; position: relative; }
-.title em::after, .hero__title em::after { content: ''; display: block; height: .07em; margin-top: .04em; border-radius: 99px; background: var(--teal); }
+.title em { font-style: normal; color: var(--yellow); display: inline-block; position: relative; }
+.title em::after { content: ''; display: block; height: .07em; margin-top: .04em; border-radius: 99px; background: var(--teal); }
 .head { margin-bottom: 36px; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 12px 28px; border: 2px solid transparent; border-radius: 999px; font: 700 18px/1.2 var(--font-body); text-decoration: none; cursor: pointer; white-space: nowrap; transition: transform .2s, box-shadow .2s; }
@@ -38,6 +48,9 @@ section { padding: 64px 0; }
 .btn--ghost { border-color: color-mix(in srgb, var(--ink) 35%, transparent); }
 .btn--sm { min-height: 44px; padding: 8px 20px; font-size: 16px; }
 .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.btn--paper { color: var(--ink); background: var(--bg); box-shadow: 0 12px 26px -8px rgb(0 0 0 / .6); }
+.night .btn--ghost { border-color: rgb(255 255 255 / .5); }
 
 /* תפריט */
 .nav-wrap { position: fixed; z-index: 20; top: 12px; left: 0; right: 0; pointer-events: none; }
@@ -48,41 +61,29 @@ section { padding: 64px 0; }
 .nav__links a { text-decoration: none; font-weight: 500; font-size: 17px; padding: 8px 0; }
 .nav__links a:hover { color: var(--yellow); }
 
-/* פתיחה */
-.hero { padding: 116px 0 56px; background: linear-gradient(var(--wall), var(--bg)); overflow: clip; }
-.hero__grid { display: grid; gap: 28px; align-items: center; }
-.hero__title { font: 900 clamp(76px, 12.2vw, 150px)/.92 var(--font-head); letter-spacing: -.02em; margin-inline-start: -.03em; }
-.hero__sub { font: 700 clamp(23px, 2.6vw, 32px)/1.35 var(--font-head); margin: 22px 0 10px; }
-.hero__lead { max-width: 30em; color: var(--muted); }
+/* פתיחה: הכריכה עצמה. נייר משמאל, לילה מימין, וקרע ביניהם */
+.hero { padding: 112px 0 0; }
+.hero__grid { display: grid; gap: 44px; }
+.hero__title img { display: block; width: min(300px, 78vw); height: auto; }
+.hero__sub { font: 700 clamp(23px, 2.5vw, 31px)/1.35 var(--font-head); margin: 26px 0 10px; }
+.hero__lead { max-width: 29em; color: color-mix(in srgb, var(--on-dark) 88%, transparent); }
 .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 .price { margin-top: 18px; }
-.price b { font: 900 34px/1 var(--font-head); color: var(--yellow); }
-.hero__art { position: relative; display: grid; place-items: center; min-height: 420px; }
-/* אור שנכנס דרך חלון ונופל על הקיר */
-.light { position: absolute; inset: -4% -6% 2%; display: grid; grid-template: 1fr 1fr / repeat(3, 1fr); gap: 16px; transform: skew(-14deg, 9deg); filter: blur(5px); animation: dawn 2.4s ease-out both; }
-.light i { border-radius: 4px; background: color-mix(in srgb, var(--teal) 48%, transparent); }
-.light i:nth-child(2), .light i:nth-child(4) { background: color-mix(in srgb, var(--teal) 66%, transparent); }
-@keyframes dawn { from { opacity: 0; } }
+.price b { font: 900 36px/1 var(--font-head); margin-inline-end: 6px; }
+.hero__art { position: relative; z-index: 1; display: grid; place-items: center; padding: 56px 0 28px; }
+.hero__art::before { content: ''; position: absolute; z-index: -1; inset: 0 -20px; background: var(--bg) url(assets/paper.webp) 0 0 / 820px; }
+.hero__art::after { content: ''; position: absolute; z-index: -1; inset: -17px -20px auto; height: 18px; transform: rotate(180deg); background: var(--bg); -webkit-mask: url(assets/torn.svg) 0 0 / 900px 100% repeat-x; mask: url(assets/torn.svg) 0 0 / 900px 100% repeat-x; }
 
 /* הספר */
-.bookfig { position: relative; perspective: 1500px; text-align: center; }
-.bookfig figcaption { margin-top: 34px; font-size: 16px; color: var(--muted); }
-.book { --w: 240px; --h: 344px; --t: 44px; position: relative; width: var(--w); height: var(--h); margin-inline: auto; transform-style: preserve-3d; transform: rotateX(3deg) rotateY(-27deg); }
+.bookfig { position: relative; perspective: 1500px; }
+.book { --w: 232px; --h: 352px; --t: 40px; position: relative; width: var(--w); height: var(--h); margin-inline: auto; transform-style: preserve-3d; transform: rotateX(3deg) rotateY(-25deg); }
 .book > * { position: absolute; top: 0; }
-.book__front, .book__back { left: 0; width: 100%; height: 100%; border-radius: 6px 2px 2px 6px; background: var(--ink); }
-.book__front { transform: translateZ(calc(var(--t) / 2)); padding: 26px 22px; display: flex; flex-direction: column; align-items: center; overflow: hidden; color: var(--on-dark); font-family: var(--font-head); box-shadow: inset -9px 0 10px -8px rgb(0 0 0 / .6), inset 0 0 0 1px rgb(255 255 255 / .06); background: linear-gradient(100deg, color-mix(in srgb, var(--ink) 88%, #fff), var(--ink) 60%); }
-.book__back { transform: translateZ(calc(var(--t) / -2)); box-shadow: -34px 34px 60px 4px color-mix(in srgb, var(--ink) 55%, transparent); }
-.book__spine { right: calc(var(--t) / -2); width: var(--t); height: 100%; transform: rotateY(90deg); display: flex; align-items: center; justify-content: space-between; writing-mode: vertical-rl; padding: 26px 0; color: var(--teal); font: 700 20px/1 var(--font-head); background: linear-gradient(90deg, #0004, transparent 40%, #0003), var(--ink); }
-.book__spine small { font-size: 14px; color: var(--on-dark); }
-.book__pages { display: none; }
-.book__sub { font-size: 14px; line-height: 1.4; font-weight: 500; }
-.book__title { font-size: 58px; line-height: .95; font-weight: 900; margin-top: 16px; color: var(--teal); }
-.book__window { display: grid; grid-template: 30px 30px / repeat(3, 26px); gap: 5px; margin: auto; transform: skewY(8deg); }
-.book__window i { background: var(--teal); border-radius: 1px; }
-.book__window i:nth-child(odd) { opacity: .55; }
-.book__vol { font-size: 19px; font-weight: 700; }
-.book__by { font-size: 16px; font-weight: 500; }
-.book__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.book__front, .book__back { left: 0; width: 100%; height: 100%; }
+.book__front { transform: translateZ(calc(var(--t) / 2)); overflow: hidden; border-radius: 4px 0 0 4px; background: var(--ink); }
+.book__front::after { content: ''; position: absolute; inset: 0; background: linear-gradient(270deg, rgb(0 0 0 / .35), transparent 3%, rgb(255 255 255 / .1) 5%, transparent 8%); }
+.book__back { transform: translateZ(calc(var(--t) / -2)); background: var(--ink); box-shadow: -26px 30px 60px 2px color-mix(in srgb, var(--ink) 62%, transparent), 0 0 24px color-mix(in srgb, var(--ink) 30%, transparent); }
+.book__spine { right: calc(var(--t) / -2); width: var(--t); height: 100%; transform: rotateY(90deg); background: linear-gradient(90deg, rgb(0 0 0 / .1), rgb(0 0 0 / .45)), url(assets/spine.jpg) center / 100% 100%; }
+.book__img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* על הספר */
 .about__grid { display: grid; gap: 36px; }
@@ -93,16 +94,15 @@ figcaption { font-size: 16px; }
 .about__quote figcaption { margin-top: 14px; color: var(--muted); }
 
 /* קטעים */
-.quotes { width: calc(100% - 16px); margin-inline: auto; border-radius: 32px; background: var(--surface); }
 .quotes__grid { display: grid; gap: 16px; }
-.quote { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; padding: 28px 26px; border-radius: 26px; background: var(--bg); }
+.quote { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; padding: 28px 26px; border-radius: 26px; background: var(--surface); }
 .quote blockquote { font: 500 23px/1.5 var(--font-head); text-wrap: pretty; }
 .quote figcaption { color: var(--muted); }
-.quote--1 { background: var(--teal); }
+.quote--1 { color: var(--on-dark); background: var(--ink) url(assets/night.webp) 30% 20% / 1100px; box-shadow: var(--shadow); }
 .quote--1 blockquote { font-weight: 700; font-size: clamp(30px, 4vw, 48px); line-height: 1.25; }
-.quote--1 figcaption { color: var(--ink); }
-.quote--3 { background: color-mix(in srgb, var(--yellow) 16%, var(--bg)); }
-.quote--4 { background: color-mix(in srgb, var(--blue) 18%, var(--bg)); }
+.quote--1 figcaption { color: var(--teal); }
+.quote--3 { background: color-mix(in srgb, var(--teal) 46%, var(--bg)); }
+.quote--4 { background: color-mix(in srgb, var(--blue) 17%, var(--bg)); }
 
 /* המאמרים */
 .toc__row { padding: 18px 0; border-top: 1px solid var(--line); }
@@ -111,33 +111,32 @@ figcaption { font-size: 16px; }
 .toc__row li:not(:last-child)::after { content: ' · '; color: var(--yellow); font-weight: 700; }
 
 /* המחבר, ובית המדרש בלילה */
-.author { padding-bottom: 32px; }
-.author__box { position: relative; width: calc(100% - 16px); max-width: 1400px; margin-inline: auto; overflow: hidden; border-radius: 32px; color: var(--on-dark); background: linear-gradient(color-mix(in srgb, var(--ink) 84%, #000), var(--ink)); }
-.author__grid { width: min(1160px, 100% - 40px); margin-inline: auto; padding-top: 56px; }
-.author .eyebrow, .author .title em { color: var(--teal); }
-.author .title em::after { background: var(--yellow); }
+.author { padding: 0; }
+.author__box { position: relative; overflow: hidden; }
+.author__grid { width: min(1160px, 100% - 40px); margin-inline: auto; padding-top: 84px; }
 .author__text > p:not(.eyebrow) { margin-top: 18px; max-width: 26em; font-size: 20px; }
 .series { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
-.series li { padding: 9px 20px; border: 2px solid rgb(255 255 255 / .28); border-radius: 999px; }
-.series__now { color: var(--ink); background: var(--teal); border-color: var(--teal) !important; font-weight: 700; }
+.series li { padding: 9px 20px; border: 2px solid rgb(255 255 255 / .28); border-radius: 999px; background: color-mix(in srgb, var(--ink) 55%, transparent); }
+.series .series__now { color: var(--ink); background: var(--teal); border-color: var(--teal) !important; font-weight: 700; }
 .house-wrap { margin-top: 28px; }
 .house { display: block; width: 100%; margin-bottom: -8px; }
 .house__line { stroke: color-mix(in srgb, var(--ink) 55%, #000); stroke-width: 9; stroke-linejoin: round; stroke-linecap: round; }
-.house__wall { fill: color-mix(in srgb, var(--blue) 72%, var(--ink)); }
-.house__tower { fill: color-mix(in srgb, var(--blue) 38%, var(--ink)); }
-.house__roof { fill: color-mix(in srgb, var(--yellow) 78%, var(--ink)); }
-.pane { fill: var(--teal); }
+.house__wall { fill: color-mix(in srgb, var(--blue) 52%, var(--ink)); }
+.house__tower { fill: color-mix(in srgb, var(--blue) 26%, var(--ink)); }
+.house__roof { fill: #8f5b38; }
+.pane { fill: var(--lamp); }
 .js .rv .pane { fill: color-mix(in srgb, var(--ink) 80%, #000); transition: fill .9s ease var(--d); }
-.js .rv.in .pane { fill: var(--teal); }
+.js .rv.in .pane { fill: var(--lamp); }
 
 /* מחירים */
 .offers { padding-bottom: 0; }
 .offers__grid { display: grid; gap: 16px; }
 .offer { display: flex; flex-direction: column; align-items: flex-start; padding: 28px 26px; border-radius: 26px; background: var(--surface); }
 .shelf { display: flex; align-items: flex-end; gap: 5px; width: 100%; height: 178px; margin-bottom: 22px; border-bottom: 5px solid var(--yellow); }
-.sp { display: grid; place-items: center; writing-mode: vertical-rl; width: 46px; height: 160px; border-radius: 4px 4px 0 0; font: 700 19px/1 var(--font-head); color: var(--teal); background: var(--ink); }
-.sp--2 { height: 150px; color: #fff; background: var(--blue); }
-.sp--1 { height: 156px; color: var(--ink); background: color-mix(in srgb, var(--yellow) 55%, var(--wall)); }
+.sp { display: grid; place-items: center; writing-mode: vertical-rl; width: 44px; height: 160px; border-radius: 3px 3px 0 0; font: 700 18px/1 var(--font-head); color: #fff; background: var(--blue); }
+.sp--3 { width: 104px; height: 160px; background: url(assets/cover.jpg) center / cover; box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--ink) 55%, transparent); }
+.sp--2 { height: 158px; color: var(--ink); background: color-mix(in srgb, var(--teal) 70%, #fff); }
+.sp--1 { height: 158px; background: linear-gradient(#2f6c94, #5b4a4a 45%, #7d4630); }
 .offer h3 { font: 700 27px/1.2 var(--font-head); }
 .offer__price { font: 900 48px/1.1 var(--font-head); color: var(--yellow); margin-top: 6px; }
 .offer__note { color: var(--muted); }
@@ -162,15 +161,12 @@ figcaption { font-size: 16px; }
 .faq__item p { padding: 0 24px 20px; max-width: 38em; color: var(--muted); }
 
 /* הזמנה */
-.order { padding: 32px 0 16px; }
-.order__box { width: calc(100% - 16px); max-width: 1400px; margin-inline: auto; padding: 48px 20px; border-radius: 32px; background: var(--teal); display: grid; gap: 36px; }
-.order .eyebrow { color: var(--ink); }
-.order .title em { color: inherit; }
-.order .title em::after { background: var(--yellow); }
+.order { padding: 0; }
+.order__box { width: min(1160px, 100% - 40px); margin-inline: auto; padding: 72px 0 56px; display: grid; gap: 36px; }
 .steps { counter-reset: s; margin: 26px 0; display: grid; gap: 16px; }
 .steps li { counter-increment: s; display: flex; gap: 16px; align-items: baseline; font-size: 19px; max-width: 26em; }
-.steps li::before { content: counter(s); flex: none; min-width: .7em; font: 900 40px/1 var(--font-head); color: color-mix(in srgb, var(--yellow) 88%, #000); }
-.lead { display: grid; gap: 14px; padding: 28px 22px; border-radius: 28px; background: var(--bg); box-shadow: var(--shadow); align-content: start; }
+.steps li::before { content: counter(s); flex: none; min-width: .7em; font: 900 40px/1 var(--font-head); color: var(--teal); }
+.lead { display: grid; gap: 14px; padding: 28px 22px; border-radius: 28px; color: var(--ink); background: var(--bg); box-shadow: var(--shadow); align-content: start; }
 .lead__title { font: 700 27px/1.25 var(--font-head); }
 .lead__field { display: grid; gap: 5px; font-weight: 500; font-size: 16px; }
 .lead input, .lead select, .lead textarea { width: 100%; min-height: 50px; padding: 11px 16px; border: 2px solid var(--line); border-radius: 16px; color: inherit; background: #fff; font: 400 18px/1.4 var(--font-body); }
@@ -184,7 +180,7 @@ figcaption { font-size: 16px; }
 .lead :is(input, textarea):disabled { background: var(--surface); }
 .lead__done, .lead__closed { font: 700 23px/1.4 var(--font-head); }
 
-.footer { padding: 24px 0 36px; font-size: 16px; }
+.footer { color: var(--on-dark); background: color-mix(in srgb, var(--ink) 82%, #000); padding: 24px 0 36px; font-size: 16px; }
 .footer__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
 .footer a { display: inline-block; padding: 8px 0; }
 
@@ -193,41 +189,36 @@ figcaption { font-size: 16px; }
 .js .rv.in { opacity: 1; transform: none; }
 
 @media (min-width: 760px) {
-  .quotes { padding: 88px 0; width: calc(100% - 32px); }
-  .author__box, .order__box { width: calc(100% - 32px); }
   .quotes__grid { grid-template-columns: repeat(3, 1fr); }
   .quote--1 { grid-column: span 2; padding: 44px 42px; }
   .offers__grid { grid-template-columns: repeat(3, 1fr); }
   .toc__list { columns: 2; column-gap: 64px; }
   .toc__row { break-inside: avoid; }
-  .order__box { grid-template-columns: 1fr minmax(360px, 460px); padding: 64px max(40px, (100% - 1160px) / 2); }
+  .order__box { grid-template-columns: 1fr minmax(360px, 460px); gap: 60px; padding: 104px 0 88px; }
   .lead { padding: 34px 32px; }
 }
 @media (min-width: 960px) {
   section { padding: 96px 0; }
   .nav__links { display: flex; }
-  .hero { padding: 132px 0 72px; }
-  .hero__grid { grid-template-columns: 1.15fr 1fr; }
-  .hero__art { min-height: 560px; }
-  .book { --w: 312px; --h: 446px; --t: 56px; }
-  .book__front { padding: 34px 28px; }
-  .book__title { font-size: 76px; }
-  .book__sub { font-size: 17px; }
-  .book__window { grid-template: 40px 40px / repeat(3, 34px); }
-  .book__vol { font-size: 23px; } .book__by { font-size: 19px; }
-  .book__spine { font-size: 25px; }
+  .hero { padding: 0; }
+  .hero__grid { grid-template-columns: 1.12fr 1fr; gap: 60px; min-height: min(820px, 100vh); padding-top: 80px; align-items: center; }
+  .hero__title img { width: min(450px, 100%); }
+  .hero__art { padding: 40px 0; place-items: center; }
+  .hero__art::before, .hero__art::after { content: none; }
+  .hero::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 44%; background: var(--bg) url(assets/paper.webp) 0 0 / 820px; }
+  .hero::after { content: ''; position: absolute; top: 0; bottom: 0; left: calc(44% - 1px); width: 20px; background: var(--bg); -webkit-mask: url(assets/torn-v.svg) 0 0 / 100% 100%; mask: url(assets/torn-v.svg) 0 0 / 100% 100%; }
+  .book { --w: 336px; --h: 509px; --t: 56px; }
   .about__grid { grid-template-columns: 1fr 1fr; gap: 80px; }
   .faq__grid { grid-template-columns: 1fr 1.7fr; gap: 60px; }
-  .author__box { min-height: 600px; }
-  .author__grid { padding-top: 84px; position: relative; z-index: 1; }
+  .author__box { min-height: 680px; }
+  .author__grid { padding-top: 130px; position: relative; z-index: 1; }
   .author__text { max-width: 440px; }
-  .house-wrap { position: absolute; left: 0; bottom: 0; width: 62%; margin: 0; }
+  .house-wrap { position: absolute; left: 0; bottom: 14px; width: min(62%, 900px); margin: 0; }
   .adm-open .nav-wrap { left: 600px; }
   .adm-open .nav__links { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .light { animation: none; }
   .js .rv, .js .rv .pane { opacity: 1; transform: none; transition: none; }
   .btn:hover { transform: none; }
 }
