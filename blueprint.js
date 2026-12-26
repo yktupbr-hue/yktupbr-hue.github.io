@@ -58,6 +58,7 @@
           { id: 'duration', label: 'משך שיעור', type: 'select', options: ['30 דק׳', '40 דק׳', '45 דק׳'] },
           { id: 'price', label: 'מחיר מיוחד לשיעור (ריק = לפי המחירון)', type: 'money' },
           { id: 'travel', label: 'דמי הגעה לשיעור (ריק = בלי)', type: 'money' },
+          { id: 'bill_name', label: 'שם בהודעת החיוב (ריק = שם התלמיד)', type: 'text' },
           { id: 'stopped', label: 'הפסיק ללמוד (השיעורים לא ייווצרו יותר)', type: 'checkbox' },
           { id: 'notes', label: 'הערות', type: 'longtext' }
         ]

@@ -704,7 +704,9 @@
     });
   }
   async function loadLive() {
-    let { data: mem } = await sb.from('members').select('role, workspace:workspaces(id, name, settings)').limit(1);
+    // מכשיר שנכנס בקישור מזוהה כ-device:מזהה. בלי הסינון עלולה להיטען סביבה ריקה שנוצרה בטעות בלי מייל
+    let { data: mem } = await sb.from('members').select('role, workspace:workspaces(id, name, settings)').neq('email', '').limit(1);
+    if ((!mem || !mem.length) && session.user && session.user.is_anonymous) throw new Error('הנתונים לא נטענו. מרעננים את הדף ומנסים שוב.');
     if (!mem || !mem.length) {
       const { error } = await sb.rpc('create_workspace', { p_name: BP.name });
       if (error) throw error;
