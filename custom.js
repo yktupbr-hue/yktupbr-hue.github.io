@@ -420,7 +420,7 @@
 
       <section class="card set"><h3>תלמידים פרטיים</h3><p class="muted">כמה שיעורים היו החודש, וכמה כל אחד חייב בסך הכל.</p>
         ${b.privates.length ? `<table class="rep-table"><thead><tr><th>תלמיד</th><th>החודש</th><th>חייב</th><th></th></tr></thead>
-          <tbody>${b.privates.map(x => { const e = pr.find(p => p.s.id === x.s.id); return `<tr><td><a href="#/t/students/${h.esc(x.s.id)}">${h.esc(x.s.name)}</a></td><td>${e ? `${e.count} · <span class="ltr">${h.esc(h.money(e.sum))}</span>` : '0'}</td><td class="ltr" style="${x.balance > 0 ? 'color:var(--c-red)' : ''}">${h.esc(h.money(Math.max(0, x.balance)) || '₪0')}</td><td class="no-print"><a class="chip-btn" style="height:34px;padding:0 10px" href="#/x/summary?id=${encodeURIComponent(x.s.id)}&m=${d.key}" aria-label="סיכום בוואטסאפ ל${h.esc(x.s.name)}">${h.icon('chat')}</a></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">אין עדיין תלמידים פרטיים.</div>'}
+          <tbody>${b.privates.map(x => { const e = pr.find(p => p.s.id === x.s.id); return `<tr><td><a href="#/t/students/${h.esc(x.s.id)}">${h.esc(x.s.name)}</a></td><td>${e ? `${e.count} · <span class="ltr">${h.esc(h.money(e.sum))}</span>` : '0'}</td><td class="ltr" style="${x.balance > 0 ? 'color:var(--c-red)' : ''}">${h.esc(h.money(Math.max(0, x.balance)) || '₪0')}</td><td class="no-print"><a class="chip-btn" style="height:34px;padding:0 10px" href="#/x/summary?id=${encodeURIComponent(x.s.id)}&m=${d.key}" aria-label="הודעת חיוב ל${h.esc(x.s.name)}">${h.icon('chat')}חיוב</a></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">אין עדיין תלמידים פרטיים.</div>'}
       </section>
       <div style="height:20px"></div>`;
   });
@@ -516,14 +516,40 @@
   // ---------- 6. סיכום תשלום בוואטסאפ ----------
   // לתלמיד פרטי: השיעורים של החודש, מה שולם ומה נשאר. לכרמי צור: הפירוט לפי תלמיד.
   function studentSummary(s, month) {
-    const key = monthKey(month);
-    const held = rows('lessons').filter(l => l.student === s.id && l.status === HELD && monthKey(new Date(l.when)) === key).sort((a, b) => new Date(a.when) - new Date(b.when));
-    const monthSum = held.reduce((a, l) => a + priceOf(l), 0);
-    const paidMonth = rows('payments').filter(p => p.student === s.id && p.date && monthKey(new Date(p.date)) === key).reduce((a, p) => a + (+p.amount || 0), 0);
-    const bal = (balances().privates.find(x => x.s.id === s.id) || { balance: 0 }).balance;
-    const lines = held.map(l => `• ${dateOf(l.when)}: ${h.money(priceOf(l))}`);
-    const text = `היי${s.parent ? ' ' + s.parent.split(' ')[0] : ''}, סיכום שיעורי התופים של ${s.name} ל${HEB_MONTH(month)}:\n\n${lines.length ? lines.join('\n') : 'לא היו שיעורים החודש'}\n\nסה"כ ${held.length} ${held.length === 1 ? 'שיעור' : 'שיעורים'}: ${h.money(monthSum) || '₪0'}\nשולם החודש: ${h.money(paidMonth) || '₪0'}\n${bal > 0 ? `נשאר לתשלום: ${h.money(bal)}` : 'הכל שולם, תודה! 🙏'}\n\nאפשר לשלם בביט או בהעברה. תודה, טל`;
-    return { held, monthSum, paidMonth, bal, text };
+    const next = new Date(month.getFullYear(), month.getMonth() + 1, 1);
+    const add = (arr, f) => arr.reduce((x, y) => x + f(y), 0);
+    const mine = rows('lessons').filter(l => l.student === s.id);
+    const held = mine.filter(l => l.status === HELD && new Date(l.when) >= month && new Date(l.when) < next).sort((x, y) => new Date(x.when) - new Date(y.when));
+    const open = mine.filter(l => l.status === PLANNED && new Date(l.when) >= month && new Date(l.when) < next).length;
+    const monthSum = add(held, priceOf);
+    const pays = rows('payments').filter(p => p.student === s.id);
+    const before = pays.filter(p => p.date && new Date(p.date) < month);
+    // יתרה מלפני החודש (חיובית: חוב, שלילית: זיכוי). תשלומים מתחילת החודש והלאה נספרים, גם אם שולמו אחרי סופו
+    const prior = add(mine.filter(l => l.status === HELD && new Date(l.when) < month), priceOf) - add(before, p => +p.amount || 0);
+    const paid = add(pays.filter(p => !before.includes(p)), p => +p.amount || 0);
+    const due = Math.max(0, prior + monthSum - paid);
+    const self = !String(s.parent || '').trim();
+    const monthName = month.toLocaleDateString('he-IL', { month: 'long' });
+    const dates = held.map(l => dateOf(l.when)).join(', ');
+    const lines = [
+      held.length ? `${lessonsText(held.length)} (${unitText(held.map(priceOf))}) = ${shekel(monthSum)}` : 'לא היו שיעורים החודש',
+      held.length ? `${held.length === 1 ? 'תאריך' : 'תאריכים'}: ${dates}` : '',
+      prior > 0 ? `יתרה מחודשים קודמים: ${shekel(prior)}` : prior < 0 ? `זיכוי מחודשים קודמים: ${shekel(-prior)}` : '',
+      paid > 0 ? `כבר שולם: ${shekel(paid)}` : ''
+    ].filter(Boolean);
+    const hi = `שלום ${(self ? s.name : s.parent).trim().split(' ')[0]},`;
+    const about = `מצרף את סיכום שיעורי התופים ${self ? 'שלך' : `של ${s.name}`} לחודש ${monthName}:`;
+    const end = due > 0
+      ? `סה"כ לתשלום: ${shekel(due)}\n\nאפשר לשלם ${payHow()}.\nתודה רבה ויום טוב!\nטל`
+      : `הכול שולם, תודה רבה!\nיום טוב,\nטל`;
+    return { held, open, monthSum, due, text: `${hi}\n${about}\n\n${lines.join('\n')}\n${end}` };
+  }
+  const payHow = () => String(h.settings.payHow || '').trim() || 'בביט או בהעברה';
+  // "100 ₪", או "2 × 100 ₪ + 1 × 80 ₪" כשהמחירים שונים
+  function unitText(prices) {
+    const by = new Map();
+    prices.forEach(p => by.set(p, (by.get(p) || 0) + 1));
+    return by.size === 1 ? shekel(prices[0]) : [...by].sort((x, y) => y[0] - x[0]).map(([p, n]) => `${n} × ${shekel(p)}`).join(' + ');
   }
   // כרמי צור: שתי הודעות למזכירה. א: מה היישוב משלם לטל. ב: מה היישוב גובה מההורים.
   // שורה לכל תלמיד (או לכל "שם בהודעת החיוב", כך שאחים מופיעים יחד כמשפחה), לפי סדר השעות הקבוע
@@ -543,12 +569,7 @@
     }
     const list = [...groups.values()].sort((x, y) => x.time.padStart(5, '0').localeCompare(y.time.padStart(5, '0')) || x.label.localeCompare(y.label, 'he'));
     const add = arr => arr.reduce((x, y) => x + y, 0);
-    const line = (g, k) => {
-      const by = new Map(); // כשיש לתלמיד שיעורים במחירים שונים, מפרטים כמה מכל מחיר
-      g[k].forEach(p => by.set(p, (by.get(p) || 0) + 1));
-      const unit = by.size === 1 ? shekel(g[k][0]) : [...by].sort((x, y) => y[0] - x[0]).map(([p, n]) => `${n} × ${shekel(p)}`).join(' + ');
-      return `${g.label} – ${lessonsText(g[k].length)} (${unit}) = ${shekel(add(g[k]))}`;
-    };
+    const line = (g, k) => `${g.label} – ${lessonsText(g[k].length)} (${unitText(g[k])}) = ${shekel(add(g[k]))}`;
     const count = list.reduce((n, g) => n + g.pay.length, 0);
     const pay = add(list.map(g => add(g.pay))), collect = add(list.map(g => add(g.collect)));
     const who = String(h.settings.settlementContact || '').trim();
@@ -573,21 +594,21 @@
       ${m.count ? card('א. תשלום אליי', 'מה היישוב משלם לך על החודש.', m.payText) + card('ב. גבייה מההורים', 'מה היישוב גובה מהתלמידים על החודש.', m.collectText)
         : '<div class="empty"><b>אין מה לשלוח עדיין</b>לא סומנו שיעורים של כרמי צור כ"התקיים" בחודש הזה.</div>'}
       <section class="card set"><h3>למי שולחים</h3><p class="muted">השם מופיע בתחילת ההודעה. אם תשמור גם טלפון, הוואטסאפ ייפתח ישר אצל המזכירה.</p>
-        <div class="f"><label for="st-name">שם המזכירה</label><input id="st-name" type="text" data-settlement-contact value="${h.esc(h.settings.settlementContact || '')}"></div>
+        <div class="f"><label for="st-name">שם המזכירה</label><input id="st-name" type="text" data-rerender-setting="settlementContact" value="${h.esc(h.settings.settlementContact || '')}"></div>
         <div class="f"><label for="st-phone">טלפון</label><input id="st-phone" type="tel" dir="ltr" inputmode="tel" data-setting="settlementPhone" value="${h.esc(h.settings.settlementPhone || '')}" placeholder="050-0000000"></div>
         <p class="muted" style="font-size:13.5px">המחירים של שתי ההודעות נמצאים ב<a href="#/x/pricing" style="text-decoration:underline">מחירון</a>. כדי שבהודעה יופיע שם אחר, למשל שם משפחה, ממלאים "שם בהודעת החיוב" בכרטיס התלמיד.</p></section>
       <div style="height:20px"></div>`;
   }
   document.addEventListener('change', async e => {
-    const i = e.target.closest('[data-settlement-contact]');
+    const i = e.target.closest('[data-rerender-setting]');
     if (!i) return;
-    try { await h.saveSettings({ settlementContact: i.value.trim() }); h.render(); h.toast('נשמר'); }
+    try { await h.saveSettings({ [i.dataset.rerenderSetting]: i.value.trim() }); h.render(); h.toast('נשמר'); }
     catch (err) { h.toast(err.message || 'השמירה נכשלה'); }
   });
 
   LA.actions('students', s => [
     `<a class="action" href="#/t/payments/new?payer=${encodeURIComponent('תלמיד פרטי')}&student=${encodeURIComponent(s.id)}">${h.icon('wallet')}תשלום</a>`
-  ].concat(s.kind === PRIVATE ? [`<a class="action" href="#/x/summary?id=${encodeURIComponent(s.id)}">${h.icon('chat')}סיכום</a>`] : []));
+  ].concat(s.kind === PRIVATE ? [`<a class="action" href="#/x/summary?id=${encodeURIComponent(s.id)}">${h.icon('chat')}הודעת חיוב</a>`] : []));
 
   LA.view('summary', params => {
     const month = monthFromParams(params);
@@ -605,14 +626,17 @@
     if (isSettlement) return settlementView(month, nav);
     const sum = studentSummary(s, month);
     const phone = phoneOf(s);
-    return `${h.top('סיכום תשלום', s.name, `#/t/students/${h.esc(s.id)}`)}
+    return `${h.top('הודעת חיוב', s.name, `#/t/students/${h.esc(s.id)}`)}
       ${nav}
-      <div class="rep-sum" style="margin-top:0"><div><b>${sum.held.length}</b><span>שיעורים</span></div><div><b class="ltr">${h.esc(h.money(sum.monthSum) || '₪0')}</b><span>החודש</span></div><div><b class="ltr" style="${sum.bal > 0 ? 'color:var(--c-red)' : ''}">${h.esc(h.money(Math.max(0, sum.bal)) || '₪0')}</b><span>נשאר לתשלום</span></div></div>
+      <div class="rep-sum" style="margin-top:0"><div><b>${sum.held.length}</b><span>שיעורים</span></div><div><b class="ltr">${h.esc(h.money(sum.monthSum) || '₪0')}</b><span>החודש</span></div><div><b class="ltr" style="${sum.due > 0 ? 'color:var(--c-red)' : ''}">${h.esc(h.money(sum.due) || '₪0')}</b><span>נשאר לתשלום</span></div></div>
+      ${sum.open ? `<section class="card set" style="margin-top:14px"><b>שים לב: ${sum.open === 1 ? 'שיעור אחד החודש עדיין "מתוכנן" ולא נספר' : `${sum.open} שיעורים החודש עדיין "מתוכננים" ולא נספרים`} בהודעה.</b></section>` : ''}
       <section class="card set" style="margin-top:14px"><h3>ההודעה</h3>
         <p class="muted">${phone ? `תישלח ל<span class="ltr">${h.esc(phone)}</span>${s.parent_phone ? ` (${h.esc(s.parent || 'ההורה')})` : ''}.` : 'אין מספר שמור. בוואטסאפ תבחר למי לשלוח.'}</p>
         <div class="wa-sum">${h.esc(sum.text)}</div>
         <div class="btn-row"><a class="btn btn--primary" href="${h.esc(waLink(phone, sum.text))}" target="_blank" rel="noopener">${h.icon('chat')}שליחה בוואטסאפ</a><button class="btn btn--ghost" data-copy-text="${h.esc(sum.text)}">${h.icon('file')}העתקה</button></div>
       </section>
+      <section class="card set"><h3>איך משלמים</h3><p class="muted">מופיע בכל הודעות החיוב, אחרי "אפשר לשלם".</p>
+        <div class="f"><label for="pay-how">למשל: בביט למספר 050-0000000</label><input id="pay-how" type="text" data-rerender-setting="payHow" value="${h.esc(payHow())}"></div></section>
       <div style="height:20px"></div>`;
   });
 
