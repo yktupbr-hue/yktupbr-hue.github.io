@@ -58,7 +58,12 @@
   const amount = k => Number((String(current(k) || '').match(/\d+(\.\d+)?/) || [0])[0]);
   const form = () => document.getElementById('lead-form');
   const part = n => form().querySelector(`[name="${n}"]`);
-  const payLink = () => { const l = String(current('order.link') || '').trim(); return /^https:\/\/\S+$/i.test(l) ? l : ''; };
+  // לכל סכום קישור תשלום משלו, כדי שהקונה לא יקליד סכום. אין קישור לסכום הזה = אין כפתור תשלום.
+  const payLink = sum => {
+    const all = [...String(current('order.fixed') || '').matchAll(/(\d+(?:\.\d+)?)\s*(?:₪\s*)?=\s*(https:\/\/\S+)/g)];
+    const hit = all.find(m => Number(m[1]) === sum);
+    return hit ? hit[2] : '';
+  };
 
   function fillOrder() {
     if (!form()) return;
@@ -203,7 +208,8 @@
         form.querySelectorAll('.lead__row, .lead__field, .lead__submit, .lead__msg').forEach(el => { el.hidden = true; });
         form.querySelector('.lead__done').hidden = false;
         const pay = form.querySelector('.lead__pay');
-        if (payLink()) { pay.href = payLink(); pay.hidden = false; form.querySelector('.lead__payhint').hidden = false; }
+        const link = payLink(total());
+        if (link) { pay.href = link; pay.hidden = false; form.querySelector('.lead__payhint').hidden = false; }
       } catch {
         button.disabled = false;
         say('הפרטים לא נשלחו. בדקו את החיבור לאינטרנט ונסו שוב.', true);

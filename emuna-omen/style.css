@@ -1,12 +1,12 @@
-/* אמונה אמן. הצבעים והחומרים מכריכת הספר: סגול לילה, קווי אור, ונייר קרוע. */
+/* אמונה אמן. הצבעים והחומרים מכריכת הספר: שמיים של שחר, קווי אור, ונייר קרוע. */
 :root {
-  --ink: #2c2539;      /* סגול לילה: כותרות, טקסט, רקעים כהים */
-  --blue: #6a62a3;     /* קווי האור הכהים */
-  --yellow: #50468c;   /* הדגשה: כפתורים ומילים מודגשות */
-  --teal: #c5bff0;     /* קווי האור הבהירים */
+  --ink: #2b3648;      /* כחול-אפור כהה, כמו האותיות בכריכה: כותרות וטקסט */
+  --blue: #6f8397;     /* השמיים בראש הכריכה */
+  --yellow: #44607c;   /* הדגשה: כפתורים ומילים מודגשות */
+  --teal: #d3dde6;     /* האור הבהיר */
   --lamp: #f5d581;     /* האור בחלונות בית המדרש */
   --bg: #fbfaf8;       /* הנייר */
-  --wall: #ebe8f5;
+  --wall: #e4e9ee;
   --surface: color-mix(in srgb, var(--wall) 62%, var(--bg));
   --muted: color-mix(in srgb, var(--ink) 80%, var(--bg));
   --line: color-mix(in srgb, var(--ink) 16%, transparent);
@@ -26,10 +26,10 @@ ul, ol { list-style: none; padding: 0; }
 :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
 .wrap { width: min(1160px, 100% - 40px); margin-inline: auto; }
 section { padding: 64px 0; position: relative; }
-/* הלילה של הכריכה */
-.night { color: var(--on-dark); background: var(--ink) url(assets/night.webp) center top / 1360px; }
+/* השמיים של הכריכה */
+.night { color: var(--on-dark); background: #50627a url(assets/steel.webp) center top / 1360px; }
 .night .eyebrow, .night .title em { color: var(--teal); }
-.night .title em::after { background: var(--blue); }
+.night .title em::after { background: color-mix(in srgb, var(--teal) 60%, transparent); }
 /* שוליים של נייר קרוע, מהכריכה */
 .torn::before, .torn::after { content: ''; position: absolute; z-index: 1; inset-inline: 0; height: 18px; background: var(--bg); -webkit-mask: url(assets/torn.svg) 0 0 / 900px 100% repeat-x; mask: url(assets/torn.svg) 0 0 / 900px 100% repeat-x; }
 .torn::before { top: -1px; }
@@ -49,7 +49,7 @@ section { padding: 64px 0; position: relative; }
 .btn--sm { min-height: 44px; padding: 8px 20px; font-size: 16px; }
 .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-.btn--paper { color: var(--ink); background: var(--bg); box-shadow: 0 12px 26px -8px rgb(0 0 0 / .6); }
+.btn--paper { color: var(--ink); background: var(--bg); box-shadow: 0 12px 26px -8px rgb(20 30 45 / .45); }
 .night .btn--ghost { border-color: rgb(255 255 255 / .5); }
 
 /* תפריט */
@@ -62,11 +62,15 @@ section { padding: 64px 0; position: relative; }
 .nav__links a:hover { color: var(--yellow); }
 
 /* פתיחה: הכריכה עצמה. נייר משמאל, לילה מימין, וקרע ביניהם */
-.hero { padding: 112px 0 0; }
+.hero { padding: 112px 0 0; color: var(--ink); background: linear-gradient(transparent 250px, rgb(246 246 246 / .74) 400px), url(assets/sky.webp) center top / max(100%, 1100px) 1500px; }
+.hero .eyebrow { color: #fff; }
+.hero__title img { filter: drop-shadow(0 2px 5px rgb(25 38 55 / .5)); }
+.hero .btn--paper { color: #fff; background: var(--yellow); }
+.hero .btn--ghost { border-color: color-mix(in srgb, var(--ink) 45%, transparent); }
 .hero__grid { display: grid; gap: 44px; }
 .hero__title img { display: block; width: min(300px, 78vw); height: auto; }
 .hero__sub { font: 700 clamp(23px, 2.5vw, 31px)/1.35 var(--font-head); margin: 26px 0 10px; }
-.hero__lead { max-width: 29em; color: color-mix(in srgb, var(--on-dark) 88%, transparent); }
+.hero__lead { max-width: 29em; }
 .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 .price { margin-top: 18px; }
 .price b { font: 900 36px/1 var(--font-head); margin-inline-end: 6px; }
@@ -82,7 +86,7 @@ section { padding: 64px 0; position: relative; }
 .book__front { transform: translateZ(calc(var(--t) / 2)); overflow: hidden; border-radius: 4px 0 0 4px; background: var(--ink); }
 .book__front::after { content: ''; position: absolute; inset: 0; background: linear-gradient(270deg, rgb(0 0 0 / .35), transparent 3%, rgb(255 255 255 / .1) 5%, transparent 8%); }
 .book__back { transform: translateZ(calc(var(--t) / -2)); background: var(--ink); box-shadow: -26px 30px 60px 2px color-mix(in srgb, var(--ink) 62%, transparent), 0 0 24px color-mix(in srgb, var(--ink) 30%, transparent); }
-.book__spine { right: calc(var(--t) / -2); width: var(--t); height: 100%; transform: rotateY(90deg); background: linear-gradient(90deg, rgb(0 0 0 / .1), rgb(0 0 0 / .45)), url(assets/spine.jpg) center / 100% 100%; }
+.book__spine { right: calc(var(--t) / -2); width: var(--t); height: 100%; transform: rotateY(90deg); background: linear-gradient(90deg, rgb(20 30 45 / .04), rgb(20 30 45 / .3)), url(assets/spine.jpg) center / 100% 100%; }
 .book__img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* על הספר */
@@ -98,7 +102,7 @@ figcaption { font-size: 16px; }
 .quote { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; padding: 28px 26px; border-radius: 26px; background: var(--surface); }
 .quote blockquote { font: 500 23px/1.5 var(--font-head); text-wrap: pretty; }
 .quote figcaption { color: var(--muted); }
-.quote--1 { color: var(--on-dark); background: var(--ink) url(assets/night.webp) 30% 20% / 1100px; box-shadow: var(--shadow); }
+.quote--1 { color: var(--on-dark); background: #50627a url(assets/steel.webp) 30% 20% / 1100px; box-shadow: var(--shadow); }
 .quote--1 blockquote { font-weight: 700; font-size: clamp(30px, 4vw, 48px); line-height: 1.25; }
 .quote--1 figcaption { color: var(--teal); }
 .quote--3 { background: color-mix(in srgb, var(--teal) 46%, var(--bg)); }
@@ -200,7 +204,8 @@ figcaption { font-size: 16px; }
 @media (min-width: 960px) {
   section { padding: 96px 0; }
   .nav__links { display: flex; }
-  .hero { padding: 0; }
+  .hero { padding: 0; background: linear-gradient(transparent 330px, rgb(246 246 246 / .74) 520px), url(assets/sky.webp) center top / max(100%, 1360px) 1300px; }
+  .hero__text { align-self: start; margin-top: 32px; }
   .hero__grid { grid-template-columns: 1.12fr 1fr; gap: 60px; min-height: min(820px, 100vh); padding-top: 80px; align-items: center; }
   .hero__title img { width: min(450px, 100%); }
   .hero__art { padding: 40px 0; place-items: center; }
