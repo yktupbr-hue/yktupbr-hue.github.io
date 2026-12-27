@@ -292,7 +292,7 @@
         [...form.children].forEach(el => { if (!el.matches(keep)) el.hidden = true; });
         form.querySelector(support ? '.lead__done--support' : '.lead__done').hidden = false;
         const pay = form.querySelector('.lead__pay');
-        const link = payLink(total(), `הזמנה ${number}: ${item}${delivery ? ' + משלוח' : ''}`);
+        const link = payLink(total(), support ? `${item}, הזמנה ${number}` : `תשלום עבור ספרים, הזמנה ${number}: ${item}${delivery ? ' + משלוח' : ''}`);
         form.querySelector('.lead__phone').hidden = !String(current('contact.phone') || '').trim();
         if (link) { pay.href = link; pay.hidden = false; form.querySelector('.lead__payhint').hidden = false; }
       } catch {
