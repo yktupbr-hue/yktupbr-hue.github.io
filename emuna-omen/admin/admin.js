@@ -306,6 +306,7 @@
       const p = e.target.closest('[data-paid]');
       if (p) {
         try {
+          toast('שומר...');
           await api.updateLead(p.dataset.paid, { paid: p.checked });
           const lead = leads.find(l => l.id === p.dataset.paid);
           if (lead) lead.paid = p.checked;
@@ -317,6 +318,7 @@
       const s = e.target.closest('[data-status]');
       if (!s) return;
       try {
+        toast('שומר...');
         await api.updateLead(s.dataset.status, { status: s.value });
         const lead = leads.find(l => l.id === s.dataset.status);
         if (lead) lead.status = s.value;
