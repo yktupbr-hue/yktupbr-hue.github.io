@@ -24,11 +24,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
   <script>document.documentElement.classList.add('js');</script>
-  <script src="config.js?v=12"></script>
-  <script src="content.js?v=12" defer></script>
-  <script src="script.js?v=12" defer></script>
+  <script src="config.js?v=13"></script>
+  <script src="content.js?v=13" defer></script>
+  <script src="script.js?v=13" defer></script>
 </head>
 <body>
   <header class="nav-wrap">
@@ -210,13 +210,18 @@
           <h3 class="lead__title" data-edit="form.title" data-label="כותרת הטופס">פרטי ההזמנה</h3>
           <label class="lead__field"><span>שם</span><input name="name" type="text" autocomplete="name" maxlength="80" required></label>
           <label class="lead__field"><span>טלפון</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required dir="ltr"></label>
+          <label class="lead__field"><span>מייל</span><input name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required dir="ltr"></label>
+          <div class="lead__row lead__row--addr">
+            <label class="lead__field"><span>רחוב ומספר בית</span><input name="street" type="text" autocomplete="address-line1" maxlength="100" required></label>
+            <label class="lead__field"><span>עיר או יישוב</span><input name="city" type="text" autocomplete="address-level2" maxlength="60" required></label>
+          </div>
           <div class="lead__row">
             <label class="lead__field"><span>מה להזמין</span><select name="pack"></select></label>
             <label class="lead__field lead__qty"><span>כמות</span><input name="qty" type="number" inputmode="numeric" min="1" max="99" value="1"></label>
           </div>
           <label class="lead__field" data-sum hidden><span>סכום התמיכה בשקלים</span><input name="sum" type="number" inputmode="numeric" min="1" max="100000" step="1"></label>
           <label class="lead__field" data-ship><span>איך לקבל</span><select name="ship"></select></label>
-          <label class="lead__field" data-addr hidden><span>כתובת, כדי למצוא נקודת איסוף קרובה</span><input name="address" type="text" autocomplete="street-address" maxlength="150"></label>
+          <p class="lead__hint" data-addr hidden data-edit="ship.hint" data-label="הסבר ליד משלוח">נשלח לנקודת האיסוף הקרובה לכתובת שכתבתם.</p>
           <label class="lead__field"><span>הערה (לא חובה)</span><textarea name="message" rows="2" maxlength="1000"></textarea></label>
           <p class="lead__total" aria-live="polite"></p>
           <label class="lead__trap" aria-hidden="true">אל תמלאו את השדה הזה<input name="company" tabindex="-1" autocomplete="off"></label>

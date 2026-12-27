@@ -162,7 +162,7 @@
 
   // ---------- המסך הראשי ----------
   const TABS = [
-    { id: 'leads', label: 'פניות' },
+    { id: 'leads', label: 'הזמנות' },
     { id: 'texts', label: 'טקסטים' },
     { id: 'images', label: 'לוגו ותמונות' },
     { id: 'settings', label: 'מחיר, קשר וצבעים' }
@@ -179,7 +179,7 @@
           ${S.LIVE ? '<button class="adm-btn adm-btn--ghost adm-btn--sm" data-act="logout">יציאה</button>' : ''}
         </div>
       </header>
-      ${S.LIVE ? '' : '<p class="adm-demo"><b>מצב הדגמה.</b> הפניות והשינויים נשמרים רק בדפדפן הזה. אחרי החיבור לענן הכול יישמר, ויעבוד מכל מכשיר.</p>'}
+      ${S.LIVE ? '' : '<p class="adm-demo"><b>מצב הדגמה.</b> ההזמנות והשינויים נשמרים רק בדפדפן הזה. אחרי החיבור לענן הכול יישמר, ויעבוד מכל מכשיר.</p>'}
       <div class="adm-body">
         <nav class="adm-tabs" aria-label="לשוניות">
           ${TABS.map(t => `<button class="adm-tab" data-tab="${t.id}">${t.label}<span class="adm-tab__count" data-count="${t.id}"></span></button>`).join('')}
@@ -215,6 +215,7 @@
 
   function show(id) {
     tab = id;
+    root.classList.toggle('adm--wide', id === 'leads'); // טבלת ההזמנות צריכה את כל רוחב המסך
     root.querySelectorAll('.adm-tab').forEach(b => b.classList.toggle('adm-tab--on', b.dataset.tab === id));
     const main = root.querySelector('.adm-main');
     ({ leads: viewLeads, texts: viewTexts, images: viewImages, settings: viewSettings })[id](main);
@@ -240,63 +241,79 @@
     btn.disabled = false;
   }
 
-  // ---------- פניות ----------
+  // ---------- הזמנות ----------
   let leadFilter = 'הכל';
+  let destFilter = 'הכל';
+  const destOf = l => l.dest || 'תמיכה, בלי ספר';
+  const money = n => `${Number(n || 0).toLocaleString('he-IL')} ₪`;
+  const day = d => new Date(d).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' });
 
   async function viewLeads(main) {
-    main.innerHTML = '<p class="adm-empty">טוען פניות...</p>';
+    main.innerHTML = '<p class="adm-empty">טוען הזמנות...</p>';
     let leads;
-    try { leads = await api.listLeads(); } catch { main.innerHTML = '<p class="adm-empty">לא הצלחנו לטעון את הפניות. בדקו את החיבור לאינטרנט ונסו שוב.</p>'; return; }
+    try { leads = await api.listLeads(); } catch { main.innerHTML = '<p class="adm-empty">לא הצלחנו לטעון את ההזמנות. בדקו את החיבור לאינטרנט ונסו שוב.</p>'; return; }
 
+    const shown = () => leads.filter(l => (leadFilter === 'הכל' || l.status === leadFilter) && (destFilter === 'הכל' || destOf(l) === destFilter));
     const draw = () => {
       const count = s => leads.filter(l => l.status === s).length;
       root.querySelector('[data-count="leads"]').textContent = count('חדש') || '';
-      const list = leadFilter === 'הכל' ? leads : leads.filter(l => l.status === leadFilter);
+      const dests = [...new Set(leads.map(destOf))].sort((a, b) => a.localeCompare(b, 'he'));
+      if (destFilter !== 'הכל' && !dests.includes(destFilter)) destFilter = 'הכל';
+      const list = shown();
+      const sum = list.reduce((n, l) => n + Number(l.amount || 0), 0);
+      const paid = list.filter(l => l.paid).reduce((n, l) => n + Number(l.amount || 0), 0);
+      const chip = (kind, value, on, n) => `<button class="adm-chip ${on ? 'adm-chip--on' : ''}" data-${kind}="${esc(value)}">${esc(value)}${n === undefined ? '' : ` (${n})`}</button>`;
       main.innerHTML = `
         <div class="adm-head">
-          <div><h2>פניות</h2><p>כל מי שמילא את הטופס באתר.</p></div>
-          <button class="adm-btn adm-btn--ghost-dark adm-btn--sm" data-csv ${leads.length ? '' : 'disabled'}>הורדה לאקסל</button>
+          <div><h2>הזמנות</h2><p>מי הזמין, מה, ולאן. ההזמנה האחרונה למעלה.</p></div>
+          <button class="adm-btn adm-btn--ghost-dark adm-btn--sm" data-csv ${list.length ? '' : 'disabled'}>הורדה לאקסל</button>
         </div>
-        <div class="adm-stats">
-          ${STATUSES.map(s => `<div class="adm-stat adm-stat--${STATUSES.indexOf(s)}"><b>${count(s)}</b><span>${s}</span></div>`).join('')}
-        </div>
-        <div class="adm-filters">
-          ${['הכל', ...STATUSES].map(s => `<button class="adm-chip ${s === leadFilter ? 'adm-chip--on' : ''}" data-filter="${s}">${s}</button>`).join('')}
-        </div>
-        <div class="adm-leads">
-          ${list.length ? list.map(l => `
-            <article class="adm-card adm-lead adm-lead--${STATUSES.indexOf(l.status)}">
-              <div class="adm-lead__head">
-                <b>${esc(l.name)}</b>
-                ${l.service ? `<span class="adm-pill">${esc(l.service)}</span>` : ''}
-                <time>${esc(timeAgo(l.created_at))}</time>
-              </div>
-              ${l.message ? `<p class="adm-lead__msg">${esc(l.message)}</p>` : ''}
-              <div class="adm-lead__foot">
-                <a class="adm-btn adm-btn--blue adm-btn--sm" href="tel:+${S.intl(l.phone)}" dir="ltr">${esc(l.phone)}</a>
-                <a class="adm-btn adm-btn--wa adm-btn--sm" href="https://wa.me/${S.intl(l.phone)}" target="_blank" rel="noopener">וואטסאפ</a>
-                <select class="adm-select" data-status="${esc(l.id)}" aria-label="סטטוס">
-                  ${STATUSES.map(s => `<option ${s === l.status ? 'selected' : ''}>${s}</option>`).join('')}
-                </select>
-                <button class="adm-link adm-link--danger" data-del="${esc(l.id)}">מחיקה</button>
-              </div>
-            </article>`).join('') : `<p class="adm-empty">${leads.length ? 'אין פניות בסטטוס הזה.' : 'עוד אין פניות. כשמישהו ימלא את הטופס באתר, הפנייה תופיע כאן.'}</p>`}
-        </div>`;
+        <div class="adm-filters"><b>מצב:</b>${chip('filter', 'הכל', leadFilter === 'הכל', leads.length)}${STATUSES.map(s => chip('filter', s, s === leadFilter, count(s))).join('')}</div>
+        <div class="adm-filters"><b>לאן:</b>${chip('dest', 'הכל', destFilter === 'הכל')}${dests.map(d => chip('dest', d, d === destFilter, leads.filter(l => destOf(l) === d).length)).join('')}</div>
+        ${list.length ? `<p class="adm-sum">${list.length === 1 ? 'הזמנה אחת' : `${list.length} הזמנות`}, סך הכול ${money(sum)}. סומנו כשולמו: ${money(paid)}.</p>
+        <div class="adm-tablewrap"><table class="adm-table">
+          <thead><tr><th>הזמנה</th><th>שם וטלפון</th><th>מייל וכתובת</th><th>מה הוזמן</th><th>לאן</th><th>סכום</th><th>שולם</th><th>מצב</th><th></th></tr></thead>
+          <tbody>${list.map(l => `
+            <tr class="adm-row--${STATUSES.indexOf(l.status)}">
+              <td data-label="הזמנה"><b>${esc(l.order_no || '-')}</b><small>${esc(day(l.created_at))}</small></td>
+              <td data-label="שם וטלפון"><b>${esc(l.name)}</b><a href="tel:+${S.intl(l.phone)}" dir="ltr">${esc(l.phone)}</a> <a href="https://wa.me/${S.intl(l.phone)}" target="_blank" rel="noopener">וואטסאפ</a></td>
+              <td data-label="מייל וכתובת">${l.email ? `<a href="mailto:${esc(encodeURIComponent(l.email).replace('%40', '@'))}" dir="ltr">${esc(l.email)}</a>` : ''}<span>${esc([l.street, l.city].filter(Boolean).join(', '))}</span></td>
+              <td data-label="מה הוזמן"><span>${esc(l.service)}</span>${l.message ? `<small>הערה: ${esc(l.message)}</small>` : ''}</td>
+              <td data-label="לאן"><b>${esc(destOf(l))}</b></td>
+              <td data-label="סכום">${money(l.amount)}</td>
+              <td data-label="שולם"><input type="checkbox" data-paid="${esc(l.id)}" aria-label="שולם, הזמנה ${esc(l.order_no)}" ${l.paid ? 'checked' : ''}></td>
+              <td data-label="מצב"><select class="adm-select" data-status="${esc(l.id)}" aria-label="מצב, הזמנה ${esc(l.order_no)}">${STATUSES.map(s => `<option ${s === l.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
+              <td><button class="adm-link adm-link--danger" data-del="${esc(l.id)}">מחיקה</button></td>
+            </tr>`).join('')}</tbody>
+        </table></div>` : `<p class="adm-empty">${leads.length ? 'אין הזמנות שמתאימות לבחירה הזאת.' : 'עוד אין הזמנות. כשמישהו יזמין באתר, ההזמנה תופיע כאן.'}</p>`}`;
     };
     draw();
 
     main.onclick = async e => {
       const f = e.target.closest('[data-filter]');
       if (f) { leadFilter = f.dataset.filter; draw(); return; }
+      const d = e.target.closest('[data-dest]');
+      if (d) { destFilter = d.dataset.dest; draw(); return; }
       const del = e.target.closest('[data-del]');
-      if (del && confirm('למחוק את הפנייה?')) {
-        try { await api.deleteLead(del.dataset.del); leads = leads.filter(l => l.id !== del.dataset.del); draw(); toast('הפנייה נמחקה'); }
+      if (del && confirm('למחוק את ההזמנה? אי אפשר לשחזר אותה.')) {
+        try { await api.deleteLead(del.dataset.del); leads = leads.filter(l => l.id !== del.dataset.del); draw(); toast('ההזמנה נמחקה'); }
         catch { toast('המחיקה נכשלה', true); }
         return;
       }
-      if (e.target.closest('[data-csv]')) downloadCsv(leads);
+      if (e.target.closest('[data-csv]')) downloadCsv(shown());
     };
     main.onchange = async e => {
+      const p = e.target.closest('[data-paid]');
+      if (p) {
+        try {
+          await api.updateLead(p.dataset.paid, { paid: p.checked });
+          const lead = leads.find(l => l.id === p.dataset.paid);
+          if (lead) lead.paid = p.checked;
+          draw();
+          toast(p.checked ? 'סומן כשולם' : 'הסימון הוסר');
+        } catch { p.checked = !p.checked; toast('העדכון נכשל', true); }
+        return;
+      }
       const s = e.target.closest('[data-status]');
       if (!s) return;
       try {
@@ -304,19 +321,21 @@
         const lead = leads.find(l => l.id === s.dataset.status);
         if (lead) lead.status = s.value;
         draw();
-        toast('הסטטוס עודכן');
+        toast('המצב עודכן');
       } catch { toast('העדכון נכשל', true); }
     };
   }
 
   function downloadCsv(leads) {
-    const cols = [['created_at', 'תאריך'], ['name', 'שם'], ['phone', 'טלפון'], ['service', 'הזמנה'], ['message', 'פרטים'], ['status', 'סטטוס']];
-    const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const rows = [cols.map(c => cell(c[1])).join(','), ...leads.map(l => cols.map(([k]) => cell(k === 'created_at' ? new Date(l[k]).toLocaleString('he-IL') : l[k])).join(','))];
+    const cols = [['order_no', 'מספר הזמנה'], ['created_at', 'תאריך'], ['name', 'שם'], ['phone', 'טלפון'], ['email', 'מייל'], ['street', 'רחוב ומספר'], ['city', 'עיר'], ['service', 'מה הוזמן'], ['dest', 'לאן'], ['amount', 'סכום'], ['paid', 'שולם'], ['status', 'מצב'], ['message', 'הערה']];
+    const value = (l, k) => k === 'created_at' ? new Date(l[k]).toLocaleString('he-IL') : k === 'paid' ? (l[k] ? 'כן' : 'לא') : k === 'dest' ? destOf(l) : k === 'phone' ? String(l[k]).replace(/^(05\d)-?(\d{7})$/, '$1-$2') : l[k];
+    // טקסט שמתחיל בסימן של נוסחה לא ירוץ באקסל
+    const cell = v => `"${String(v ?? '').replace(/^[=+\-@\t]/, "'$&").replace(/"/g, '""')}"`;
+    const rows = [cols.map(c => cell(c[1])).join(','), ...leads.map(l => cols.map(([k]) => cell(value(l, k))).join(','))];
     const blob = new Blob(['﻿' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `פניות-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `הזמנות-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
   }
