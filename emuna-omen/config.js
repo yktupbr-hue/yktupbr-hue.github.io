@@ -4,7 +4,7 @@
 // המפתח הציבורי מיועד להיות גלוי באתר. אף פעם לא שמים כאן את המפתח הסודי (service_role / secret).
 window.SITE_CONFIG = {
   // טיוטה: באינטרנט הטופס סגור ואין כניסת מנהל. במחשב המקומי הכול פתוח. לפני פתיחת ההזמנות משנים ל-false.
-  draft: true,
+  draft: false,
   supabaseUrl: 'https://xyhfhlzusjlppwyqkpos.supabase.co',
   supabaseKey: 'sb_publishable_yP7LBBPItzcOHzyuQLTTnw_ZDUQewBx'
 };
