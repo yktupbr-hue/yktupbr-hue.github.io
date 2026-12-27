@@ -58,11 +58,15 @@
   const amount = k => Number((String(current(k) || '').match(/\d+(\.\d+)?/) || [0])[0]);
   const form = () => document.getElementById('lead-form');
   const part = n => form().querySelector(`[name="${n}"]`);
-  // לכל סכום קישור תשלום משלו, כדי שהקונה לא יקליד סכום. אין קישור לסכום הזה = אין כפתור תשלום.
-  const payLink = sum => {
-    const all = [...String(current('order.fixed') || '').matchAll(/(\d+(?:\.\d+)?)\s*(?:₪\s*)?=\s*(https:\/\/\S+)/g)];
-    const hit = all.find(m => Number(m[1]) === sum);
-    return hit ? hit[2] : '';
+  // דף התשלום של יו-פיי נפתח על הסכום של ההזמנה, בלי שהקונה מקליד סכום.
+  // בכתובת אין פרטים של הקונה, רק מספר הזמנה, מה הוזמן והסכום.
+  const payLink = (sum, details) => {
+    const account = String(current('pay.account') || '').trim();
+    if (!account || !(sum > 0)) return '';
+    return 'https://app.upay.co.il/API6/clientsecure/redirectpage.php?' + new URLSearchParams({
+      email: account, amount: sum, currency: 'NIS', paymentdetails: details,
+      maxpayments: 1, commissionreduction: 1, livesystem: 1, refername: 'UPAY', lang: 'HE'
+    });
   };
 
   function fillOrder() {
@@ -203,7 +207,10 @@
       const address = field('address').value.trim();
       if (delivery && address.length < 4) { say('חסרה כתובת למשלוח', true); field('address').focus(); return; }
       const note = field('message').value.trim();
+      const number = String(1000 + Math.floor(Math.random() * 9000));
+      const item = (support ? String(current('support.name')) : `${quantity()} × ${current(field('pack').value + '.name')}`).slice(0, 60);
       const details = [
+        `מספר הזמנה: ${number}`,
         !support && (delivery ? `משלוח לנקודת איסוף ליד: ${address.slice(0, 150)}` : field('ship').value),
         `סך הכול: ${total()} ₪`,
         note && `הערה: ${note}`
@@ -211,7 +218,7 @@
       const lead = {
         name: name.slice(0, 80),
         phone: phone.slice(0, 20),
-        service: (support ? String(current('support.name')) : `${quantity()} × ${current(field('pack').value + '.name')}`).slice(0, 60),
+        service: item,
         message: details.slice(0, 1000)
       };
       button.disabled = true;
@@ -221,9 +228,8 @@
         form.querySelectorAll('.lead__row, .lead__field, .lead__submit, .lead__msg, .lead__privacy').forEach(el => { el.hidden = true; });
         form.querySelector(support ? '.lead__done--support' : '.lead__done').hidden = false;
         const pay = form.querySelector('.lead__pay');
-        const own = String(current('support.link') || '').trim();
-        const link = support ? (own.startsWith('https://') ? own : '') : payLink(total());
-        if (link) { pay.href = link; pay.hidden = false; form.querySelector('.lead__payhint').hidden = support; }
+        const link = payLink(total(), `הזמנה ${number}: ${item}${delivery ? ' + משלוח' : ''}`);
+        if (link) { pay.href = link; pay.hidden = false; form.querySelector('.lead__payhint').hidden = false; }
       } catch {
         button.disabled = false;
         say('הפרטים לא נשלחו. בדקו את החיבור לאינטרנט ונסו שוב.', true);
