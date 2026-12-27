@@ -54,7 +54,9 @@
   const safeImage = v => v === '' || /^(https:\/\/|data:image\/|assets\/)/.test(v);
 
   // ---------- טופס ההזמנה: הספרים, האיסוף והסכום נבנים מהתוכן ----------
-  const PACKS = ['p1', 'p2', 'p3', 'p4', 'p5'];
+  const BOOKS = ['p1', 'p4', 'p5']; // שמות, בראשית, המלחמה ופורים
+  // מה נבחר כשלוחצים על כפתור ליד מחיר: כמות מכל ספר
+  const PICKS = { 1: [1, 0, 0], 2: [1, 1, 0], 3: [1, 1, 1], 4: [0, 1, 0], 5: [0, 0, 1] };
   const amount = k => Number((String(current(k) || '').match(/\d+(\.\d+)?/) || [0])[0]);
   const form = () => document.getElementById('lead-form');
   const part = n => form().querySelector(`[name="${n}"]`);
@@ -76,28 +78,74 @@
       select.replaceChildren(...items.map(([v, t]) => new Option(t, v)));
       if (items.some(([v]) => v === keep)) select.value = keep;
     };
-    fill(part('pack'), PACKS.filter(p => String(current(p + '.name') || '').trim()).map(p => [p, `${current(p + '.name')}, ${current(p + '.price')}`])
-      .concat(String(current('support.name') || '').trim() ? [['support', current('support.name')]] : []));
+    const box = form().querySelector('.lead__books');
+    if (!box.querySelector('.lead__book')) {
+      BOOKS.forEach((p, i) => {
+        const row = document.createElement('div');
+        row.className = 'lead__book';
+        row.innerHTML = `<span></span><button type="button" data-step="-1">−</button><input type="number" inputmode="numeric" min="0" max="99" value="${i ? 0 : 1}" data-book="${p}"><button type="button" data-step="1">+</button>`;
+        row.addEventListener('click', e => {
+          const step = Number(e.target.dataset.step);
+          if (step) { setCount(p, count(p) + step); updateTotal(); }
+        });
+        box.append(row);
+      });
+    }
+    box.querySelectorAll('.lead__book').forEach((row, i) => {
+      const name = String(current(BOOKS[i] + '.name') || '').trim();
+      row.hidden = !name;
+      row.firstChild.textContent = `${name}: ${current(BOOKS[i] + '.price')}`;
+      row.querySelector('input').setAttribute('aria-label', `כמות, ${name}`);
+      row.querySelector('[data-step="1"]').setAttribute('aria-label', `עוד אחד, ${name}`);
+      row.querySelector('[data-step="-1"]').setAttribute('aria-label', `אחד פחות, ${name}`);
+    });
+    form().querySelector('[data-support-kind]').parentElement.hidden = !String(current('support.name') || '').trim();
     const places = String(current('ship.places') || '').split(',').map(s => s.trim()).filter(Boolean);
-    fill(part('ship'), [...places.map(p => ['איסוף עצמי: ' + p, 'איסוף עצמי: ' + p]), ['delivery', `משלוח לנקודת איסוף, ${current('ship.price')}`]]);
+    fill(part('ship'), [...places.map(p => ['איסוף עצמי: ' + p, 'איסוף עצמי: ' + p]), ['delivery', `משלוח של צ'יטה: ${current('ship.price')}`]]);
     updateTotal();
   }
 
-  const quantity = () => Math.min(99, Math.max(1, Math.floor(Number(part('qty').value)) || 1));
-  // תמיכה: סכום חופשי, בלי כמות ובלי איסוף או משלוח
-  const isSupport = () => part('pack').value === 'support';
+  const bookInput = p => form().querySelector(`[data-book="${p}"]`);
+  const count = p => Math.min(99, Math.max(0, Math.floor(Number(bookInput(p).value)) || 0));
+  const setCount = (p, n) => { bookInput(p).value = Math.min(99, Math.max(0, n)); };
+  // המחיר הזול ביותר לכמויות שנבחרו: שלישיות, זוגות של שמות ובראשית, והשאר בודדים
+  function booksPrice() {
+    const [s, b, w] = BOOKS.map(count);
+    const [ps, pb, pw] = BOOKS.map(p => amount(p + '.price'));
+    const full = s * ps + b * pb + w * pw;
+    let best = full;
+    for (let three = 0; three <= Math.min(s, b, w); three++) {
+      for (const two of [0, Math.min(s, b) - three]) {
+        best = Math.min(best, three * amount('p3.price') + two * amount('p2.price') + (s - three - two) * ps + (b - three - two) * pb + (w - three) * pw);
+      }
+    }
+    return { full, best };
+  }
+  // תמיכה: סכום חופשי, בלי ספרים ובלי איסוף או משלוח
+  const isSupport = () => form().querySelector('[name="kind"]:checked').value === 'support';
+  const isDelivery = () => !isSupport() && part('ship').value === 'delivery';
   const supportSum = () => Math.min(100000, Math.max(0, Math.floor(Number(part('sum').value)) || 0));
-  const total = () => isSupport() ? supportSum() : amount(part('pack').value + '.price') * quantity() + (part('ship').value === 'delivery' ? amount('ship.price') : 0);
+  const bookCount = () => BOOKS.reduce((n, p) => n + count(p), 0);
+  const total = () => isSupport() ? supportSum() : bookCount() ? booksPrice().best + (isDelivery() ? amount('ship.price') : 0) : 0;
+  const itemText = () => isSupport() ? String(current('support.name'))
+    : BOOKS.filter(count).map(p => `${count(p)} × ${String(current(p + '.name')).replace(/^ספר /, '')}`).join(', ');
   function updateTotal() {
     const s = isSupport();
-    form().querySelector('.lead__qty').hidden = s;
-    form().querySelector('.lead__qty').parentElement.classList.toggle('lead__row--one', s);
-    form().querySelector('[data-sum]').hidden = !s;
+    const show = (q, on) => form().querySelectorAll(q).forEach(el => { el.hidden = !on; });
+    show('.lead__books', !s);
+    show('[data-ship]', !s);
+    show('[data-sum], [data-id]', s);
+    show('[data-point]', isDelivery());
     form().querySelector('.lead__submit span').textContent = s ? 'שליחה' : current('form.button');
-    form().querySelector('[data-ship]').hidden = s;
-    form().querySelector('[data-addr]').hidden = s || part('ship').value !== 'delivery';
-    form().querySelector('.lead__total').textContent = s && !total() ? '' : `סך הכול: ${total()} ₪`;
+    form().querySelector('.lead__total').textContent = total() ? `סך הכול: ${total()} ₪` : '';
+    const { full, best } = booksPrice();
+    form().querySelector('.lead__detail').textContent = s || !bookCount() ? '' : [
+      full > best && `כולל הנחת חבילה של ${full - best} ₪`,
+      isDelivery() && `כולל משלוח, ${amount('ship.price')} ₪`
+    ].filter(Boolean).join(' · ');
   }
+  // ספרת הביקורת של תעודת זהות
+  const validId = v => /^\d{5,9}$/.test(v) && [...v.padStart(9, '0')].reduce((n, d, i) => { const x = d * (i % 2 + 1); return n + (x > 9 ? x - 9 : x); }, 0) % 10 === 0;
 
   // מחילים שינויים על הדף
   function apply(map) {
@@ -180,10 +228,15 @@
     if (!form) return;
     fillOrder();
     form.addEventListener('input', updateTotal);
-    document.querySelectorAll('[data-pick]').forEach(a => a.addEventListener('click', () => { part('pack').value = a.dataset.pick === 'support' ? 'support' : 'p' + a.dataset.pick; updateTotal(); }));
+    document.querySelectorAll('[data-pick]').forEach(a => a.addEventListener('click', () => {
+      const books = PICKS[a.dataset.pick];
+      form.querySelector(`[name="kind"][value="${books ? 'books' : 'support'}"]`).checked = true;
+      if (books) BOOKS.forEach((p, i) => setCount(p, books[i]));
+      updateTotal();
+    }));
     if (DRAFT) {
       form.addEventListener('submit', e => e.preventDefault());
-      form.querySelectorAll('input:not([name=qty], [name=sum]), textarea').forEach(el => { el.disabled = true; });
+      form.querySelectorAll('.lead__field input:not([name=sum]), textarea').forEach(el => { el.disabled = true; });
       form.querySelector('.lead__submit').hidden = true;
       form.querySelector('.lead__closed').hidden = false;
       form.querySelector('.lead__privacy').hidden = true;
@@ -203,7 +256,8 @@
       if (digits(phone).length < 9) { say('חסר מספר טלפון תקין', true); field('phone').focus(); return; }
       const support = isSupport();
       if (support && !total()) { say('באיזה סכום לתמוך?', true); field('sum').focus(); return; }
-      const delivery = !support && field('ship').value === 'delivery';
+      if (!support && !bookCount()) { say('בחרו לפחות ספר אחד', true); bookInput(BOOKS[0]).focus(); return; }
+      const delivery = isDelivery();
       const email = field('email').value.trim();
       const street = field('street').value.trim();
       const city = field('city').value.trim();
@@ -211,7 +265,11 @@
       if (!street) { say('חסרים רחוב ומספר בית', true); field('street').focus(); return; }
       if (!city) { say('חסרה עיר', true); field('city').focus(); return; }
       const number = String(1000 + Math.floor(Math.random() * 9000));
-      const item = (support ? String(current('support.name')) : `${quantity()} × ${current(field('pack').value + '.name')}`).slice(0, 60);
+      const point = field('point').value.trim();
+      if (delivery && !point) { say('חסרה נקודת איסוף. אפשר לכתוב גם שכונה או יישוב.', true); field('point').focus(); return; }
+      const idno = field('idno').value.replace(/[\s-]/g, '');
+      if (support && idno && !validId(idno)) { say('מספר תעודת הזהות לא תקין', true); field('idno').focus(); return; }
+      const item = itemText().slice(0, 200);
       const lead = {
         order_no: number,
         name: name.slice(0, 80),
@@ -221,6 +279,8 @@
         city: city.slice(0, 60),
         service: item,
         dest: support ? '' : (delivery ? 'משלוח' : field('ship').value.replace('איסוף עצמי: ', '')).slice(0, 60),
+        point: delivery ? point.slice(0, 100) : '',
+        id_no: support ? idno : '',
         amount: total(),
         message: field('message').value.trim().slice(0, 1000)
       };
@@ -228,10 +288,12 @@
       say('שולח...');
       try {
         await addLead(lead);
-        form.querySelectorAll('.lead__row, .lead__field, .lead__hint, .lead__submit, .lead__msg, .lead__privacy').forEach(el => { el.hidden = true; });
+        const keep = '.lead__title, .lead__total, .lead__detail';
+        [...form.children].forEach(el => { if (!el.matches(keep)) el.hidden = true; });
         form.querySelector(support ? '.lead__done--support' : '.lead__done').hidden = false;
         const pay = form.querySelector('.lead__pay');
         const link = payLink(total(), `הזמנה ${number}: ${item}${delivery ? ' + משלוח' : ''}`);
+        form.querySelector('.lead__phone').hidden = !String(current('contact.phone') || '').trim();
         if (link) { pay.href = link; pay.hidden = false; form.querySelector('.lead__payhint').hidden = false; }
       } catch {
         button.disabled = false;
@@ -257,10 +319,10 @@
     if (new URLSearchParams(location.search).has('admin')) {
       const css = document.createElement('link');
       css.rel = 'stylesheet';
-      css.href = 'admin/admin.css?v=14';
+      css.href = 'admin/admin.css?v=15';
       document.head.append(css);
       const js = document.createElement('script');
-      js.src = 'admin/admin.js?v=14';
+      js.src = 'admin/admin.js?v=15';
       document.body.append(js);
     }
   }

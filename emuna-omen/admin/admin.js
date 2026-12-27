@@ -276,10 +276,10 @@
           <tbody>${list.map(l => `
             <tr class="adm-row--${STATUSES.indexOf(l.status)}">
               <td data-label="הזמנה"><b>${esc(l.order_no || '-')}</b><small>${esc(day(l.created_at))}</small></td>
-              <td data-label="שם וטלפון"><b>${esc(l.name)}</b><a href="tel:+${S.intl(l.phone)}" dir="ltr">${esc(l.phone)}</a> <a href="https://wa.me/${S.intl(l.phone)}" target="_blank" rel="noopener">וואטסאפ</a></td>
+              <td data-label="שם וטלפון"><b>${esc(l.name)}</b><a href="tel:+${S.intl(l.phone)}" dir="ltr">${esc(l.phone)}</a> <a href="https://wa.me/${S.intl(l.phone)}" target="_blank" rel="noopener">וואטסאפ</a>${l.id_no ? `<small>ת"ז: ${esc(l.id_no)}</small>` : ''}</td>
               <td data-label="מייל וכתובת">${l.email ? `<a href="mailto:${esc(encodeURIComponent(l.email).replace('%40', '@'))}" dir="ltr">${esc(l.email)}</a>` : ''}<span>${esc([l.street, l.city].filter(Boolean).join(', '))}</span></td>
               <td data-label="מה הוזמן"><span>${esc(l.service)}</span>${l.message ? `<small>הערה: ${esc(l.message)}</small>` : ''}</td>
-              <td data-label="לאן"><b>${esc(destOf(l))}</b></td>
+              <td data-label="לאן"><b>${esc(destOf(l))}</b>${l.point ? `<small>צ'יטה: ${esc(l.point)}</small>` : ''}</td>
               <td data-label="סכום">${money(l.amount)}</td>
               <td data-label="שולם"><input type="checkbox" data-paid="${esc(l.id)}" aria-label="שולם, הזמנה ${esc(l.order_no)}" ${l.paid ? 'checked' : ''}></td>
               <td data-label="מצב"><select class="adm-select" data-status="${esc(l.id)}" aria-label="מצב, הזמנה ${esc(l.order_no)}">${STATUSES.map(s => `<option ${s === l.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
@@ -329,7 +329,7 @@
   }
 
   function downloadCsv(leads) {
-    const cols = [['order_no', 'מספר הזמנה'], ['created_at', 'תאריך'], ['name', 'שם'], ['phone', 'טלפון'], ['email', 'מייל'], ['street', 'רחוב ומספר'], ['city', 'עיר'], ['service', 'מה הוזמן'], ['dest', 'לאן'], ['amount', 'סכום'], ['paid', 'שולם'], ['status', 'מצב'], ['message', 'הערה']];
+    const cols = [['order_no', 'מספר הזמנה'], ['created_at', 'תאריך'], ['name', 'שם'], ['phone', 'טלפון'], ['email', 'מייל'], ['street', 'רחוב ומספר'], ['city', 'עיר'], ['service', 'מה הוזמן'], ['dest', 'לאן'], ['point', 'נקודת איסוף של צ\'יטה'], ['id_no', 'תעודת זהות'], ['amount', 'סכום'], ['paid', 'שולם'], ['status', 'מצב'], ['message', 'הערה']];
     const value = (l, k) => k === 'created_at' ? new Date(l[k]).toLocaleString('he-IL') : k === 'paid' ? (l[k] ? 'כן' : 'לא') : k === 'dest' ? destOf(l) : k === 'phone' ? String(l[k]).replace(/^(05\d)-?(\d{7})$/, '$1-$2') : l[k];
     // טקסט שמתחיל בסימן של נוסחה לא ירוץ באקסל
     const cell = v => `"${String(v ?? '').replace(/^[=+\-@\t]/, "'$&").replace(/"/g, '""')}"`;
