@@ -177,3 +177,4 @@
   .adm-table td > * { grid-column: 2; justify-self: start; }
   .adm-table td:last-child { border-bottom: 0; }
 }
+.adm-downloads { display: flex; flex-wrap: wrap; gap: 8px; }

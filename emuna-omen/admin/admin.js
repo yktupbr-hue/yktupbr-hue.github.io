@@ -266,7 +266,10 @@
       main.innerHTML = `
         <div class="adm-head">
           <div><h2>הזמנות</h2><p>מי הזמין, מה, ולאן. ההזמנה האחרונה למעלה.</p></div>
-          <button class="adm-btn adm-btn--ghost-dark adm-btn--sm" data-csv ${list.length ? '' : 'disabled'}>הורדה לאקסל</button>
+          <div class="adm-downloads">
+            <button class="adm-btn adm-btn--blue adm-btn--sm" data-pdf ${list.length ? '' : 'disabled'}>הורדה ל-PDF</button>
+            <button class="adm-btn adm-btn--ghost-dark adm-btn--sm" data-csv ${list.length ? '' : 'disabled'}>הורדה לאקסל</button>
+          </div>
         </div>
         <div class="adm-filters"><b>מצב:</b>${chip('filter', 'הכל', leadFilter === 'הכל', leads.length)}${STATUSES.map(s => chip('filter', s, s === leadFilter, count(s))).join('')}</div>
         <div class="adm-filters"><b>לאן:</b>${chip('dest', 'הכל', destFilter === 'הכל')}${dests.map(d => chip('dest', d, d === destFilter, leads.filter(l => destOf(l) === d).length)).join('')}</div>
@@ -301,6 +304,14 @@
         return;
       }
       if (e.target.closest('[data-csv]')) downloadCsv(shown());
+      const pdf = e.target.closest('[data-pdf]');
+      if (pdf) {
+        pdf.disabled = true;
+        toast('מכין את הקובץ...');
+        try { await downloadPdf(shown()); toast('הקובץ ירד'); }
+        catch { toast('הכנת הקובץ נכשלה, נסו שוב', true); }
+        pdf.disabled = false;
+      }
     };
     main.onchange = async e => {
       const p = e.target.closest('[data-paid]');
@@ -340,6 +351,114 @@
     a.download = `הזמנות-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
+  }
+
+  // קובץ PDF: כל עמוד מצויר כתמונה, כך שהעברית יוצאת נכון בכל מכשיר ואין צורך בספרייה חיצונית
+  async function downloadPdf(leads) {
+    const W = 1123, H = 794, M = 36, K = 2, FONT = "'Heebo', Arial, sans-serif";
+    await Promise.all(['400', '700'].map(w => document.fonts.load(`${w} 13px 'Heebo'`, 'אב12')));
+    const phone = v => String(v || '').replace(/^(05\d)-?(\d{7})$/, '$1-$2');
+    // כל שורה בתא: [טקסט, מודגש, משמאל לימין]
+    const cols = [
+      ['הזמנה', 74, l => [[l.order_no || '-', 1], [day(l.created_at)]]],
+      ['שם וטלפון', 146, l => [[l.name, 1], [phone(l.phone), 0, 1], l.id_no && [`ת"ז: ${l.id_no}`]]],
+      ['כתובת ומייל', 208, l => [[[l.street, l.city].filter(Boolean).join(', ')], [l.email, 0, 1]]],
+      ['מה הוזמן', 232, l => [[l.service], l.message && [`הערה: ${l.message}`]]],
+      ['לאן', 168, l => [[destOf(l), 1], l.point && [`צ'יטה: ${l.point}`]]],
+      ['סכום', 76, l => [[money(l.amount), 1]]],
+      ['שולם', 60, l => [[l.paid ? 'כן' : 'לא', l.paid]]],
+      ['מצב', 87, l => [[l.status]]],
+    ];
+    const pages = [];
+    let c, y;
+    const font = (size, bold) => { c.font = `${bold ? 700 : 400} ${size}px ${FONT}`; };
+    const text = (s, x, ty, ltr) => { c.direction = ltr ? 'ltr' : 'rtl'; c.textAlign = 'right'; c.fillText(s, x, ty); };
+    const wrap = (s, width) => {
+      const out = [];
+      String(s).split(/\s*\n\s*/).forEach(part => {
+        let line = '';
+        part.split(/\s+/).forEach(word => {
+          if (line && c.measureText(`${line} ${word}`).width <= width) { line += ` ${word}`; return; }
+          if (line) out.push(line);
+          while (word.length > 1 && c.measureText(word).width > width) {
+            let n = word.length;
+            while (n > 1 && c.measureText(word.slice(0, n)).width > width) n--;
+            out.push(word.slice(0, n)); word = word.slice(n);
+          }
+          line = word;
+        });
+        if (line) out.push(line);
+      });
+      return out;
+    };
+    const header = () => {
+      c.fillStyle = '#2b3648'; c.fillRect(M, y, W - 2 * M, 28);
+      c.fillStyle = '#fff'; font(13, true);
+      let x = W - M;
+      cols.forEach(([name, w]) => { text(name, x - 8, y + 19); x -= w; });
+      y += 28;
+    };
+    const page = () => {
+      const cv = document.createElement('canvas');
+      cv.width = W * K; cv.height = H * K;
+      c = cv.getContext('2d'); c.scale(K, K);
+      c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+      pages.push(cv); y = M;
+    };
+    const total = list => list.reduce((n, l) => n + Number(l.amount || 0), 0);
+
+    page();
+    c.fillStyle = '#2b3648'; font(25, true); text('אמונה אמן: רשימת המזמינים', W - M, y + 22);
+    font(13.5); c.fillStyle = '#4b566b';
+    const picked = [leadFilter !== 'הכל' && `מצב: ${leadFilter}`, destFilter !== 'הכל' && `לאן: ${destFilter}`].filter(Boolean).join(', ');
+    text([`הופק ב-${day(new Date())}`, picked || 'כל ההזמנות', leads.length === 1 ? 'הזמנה אחת' : `${leads.length} הזמנות`, `סך הכול ${money(total(leads))}`, `שולם ${money(total(leads.filter(l => l.paid)))}`].join('  |  '), W - M, y + 48);
+    y += 64; header();
+
+    leads.forEach((l, i) => {
+      const cells = cols.map(([, w, get]) => get(l).filter(p => p && p[0]).flatMap(([s, bold, ltr]) => {
+        font(13, bold);
+        return wrap(s, w - 16).map(line => [line, bold, ltr]);
+      }));
+      const h = Math.max(...cells.map(a => a.length)) * 18 + 14;
+      if (y + h > H - M - 16) { page(); header(); }
+      if (i % 2) { c.fillStyle = '#f3f5f8'; c.fillRect(M, y, W - 2 * M, h); }
+      let x = W - M;
+      cells.forEach((lines, n) => {
+        c.fillStyle = '#1f2937';
+        lines.forEach(([s, bold, ltr], k) => { font(13, bold); text(s, x - 8, y + 20 + k * 18, ltr); });
+        x -= cols[n][1];
+      });
+      y += h;
+      c.fillStyle = '#d5dae2'; c.fillRect(M, y - 1, W - 2 * M, 1);
+    });
+    pages.forEach((cv, i) => {
+      c = cv.getContext('2d'); c.fillStyle = '#4b566b'; font(12);
+      text(`עמוד ${i + 1} מתוך ${pages.length}`, W - M, H - 20);
+    });
+
+    const enc = new TextEncoder(), parts = [], at = [];
+    let size = 0;
+    const put = v => { const b = typeof v === 'string' ? enc.encode(v) : v; parts.push(b); size += b.length; };
+    const obj = (n, body) => { at[n] = size; put(`${n} 0 obj\n`); body(); put('\nendobj\n'); };
+    put('%PDF-1.4\n');
+    obj(1, () => put('<</Type/Catalog/Pages 2 0 R/ViewerPreferences<</Direction/R2L>>>>'));
+    obj(2, () => put(`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}]>>`));
+    for (const [i, cv] of pages.entries()) {
+      const blob = await new Promise(done => cv.toBlob(done, 'image/jpeg', .9));
+      const img = new Uint8Array(await blob.arrayBuffer());
+      const n = 3 + i * 3, draw = 'q 842 0 0 595 0 0 cm /I Do Q';
+      obj(n, () => put(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 842 595]/Resources<</XObject<</I ${n + 1} 0 R>>>>/Contents ${n + 2} 0 R>>`));
+      obj(n + 1, () => { put(`<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>\nstream\n`); put(img); put('\nendstream'); });
+      obj(n + 2, () => put(`<</Length ${draw.length}>>\nstream\n${draw}\nendstream`));
+      cv.width = cv.height = 0;
+    }
+    const start = size, count = 3 + pages.length * 3;
+    put(`xref\n0 ${count}\n0000000000 65535 f \n${at.slice(1).map(v => `${String(v).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<</Size ${count}/Root 1 0 R>>\nstartxref\n${start}\n%%EOF`);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(parts, { type: 'application/pdf' }));
+    a.download = `מזמינים-אמונה-אמן-${new Date().toISOString().slice(0, 10)}.pdf`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
 
   // ---------- טקסטים ----------

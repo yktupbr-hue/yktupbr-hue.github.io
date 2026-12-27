@@ -319,10 +319,10 @@
     if (new URLSearchParams(location.search).has('admin')) {
       const css = document.createElement('link');
       css.rel = 'stylesheet';
-      css.href = 'admin/admin.css?v=15';
+      css.href = 'admin/admin.css?v=19';
       document.head.append(css);
       const js = document.createElement('script');
-      js.src = 'admin/admin.js?v=15';
+      js.src = 'admin/admin.js?v=19';
       document.body.append(js);
     }
   }
