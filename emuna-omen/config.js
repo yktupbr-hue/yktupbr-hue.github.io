@@ -8,7 +8,7 @@ window.SITE_CONFIG = {
   // true: אזור הניהול נפתח על הזמנות ששולמו בלבד. מדליקים רק אחרי שתשלום אמיתי הוכיח שהאישור מיו-פיי מגיע.
   paidFirst: false,
   // true: אישור תשלום אוטומטי מיו-פיי. מדליקים רק אחרי שהריצו supabase/payments.sql ופרסו את emuna-pay. קודם לזה הזמנות ייכשלו.
-  payReport: false,
+  payReport: true,
   supabaseUrl: 'https://xyhfhlzusjlppwyqkpos.supabase.co',
   supabaseKey: 'sb_publishable_yP7LBBPItzcOHzyuQLTTnw_ZDUQewBx'
 };
