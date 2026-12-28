@@ -263,12 +263,22 @@ figcaption { font-size: 15px; }
 .paid__card > * + * { margin-top: 14px; }
 .paid__no { font-weight: 700; color: var(--yellow); }
 
-/* סרטון */
+/* סרטון: הצילום לאורך. במסך רחב הוא יושב בבמה רחבה, והצדדים מתמלאים בצבעי הסרטון */
 .film { padding: 76px 0; background: var(--surface); }
-.film__grid { display: grid; gap: 30px; justify-items: center; }
-.film__text { display: grid; gap: 12px; max-width: 46ch; font-size: 1.12rem; line-height: 1.65; }
+.film__stack { display: grid; gap: 28px; justify-items: center; }
+.film__text { display: grid; gap: 12px; justify-items: center; max-width: 60ch; text-align: center; font-size: 1.12rem; line-height: 1.65; }
 .film__note { color: var(--muted); font-size: 1rem; }
-.film__video { display: block; width: min(340px, 100%); height: auto; aspect-ratio: 712 / 1280; border-radius: 26px; background: var(--ink); box-shadow: var(--shadow); }
-@media (min-width: 860px) { .film__grid { grid-template-columns: minmax(0, 500px) 340px; justify-content: center; align-items: center; justify-items: start; gap: 90px; } }
-.film__box { display: grid; gap: 14px; justify-items: center; width: min(340px, 100%); }
+.film__box { display: grid; gap: 14px; justify-items: center; width: 100%; }
+.film__stage { position: relative; overflow: hidden; width: min(420px, 100%); border-radius: 26px; background: var(--ink); box-shadow: var(--shadow); }
+.film__glow { display: none; }
+.film__video { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 712 / 1280; }
+.film__video::-webkit-media-controls-time-remaining-display, .film__video::-webkit-media-controls-current-time-display { display: none; }
+.film__play { position: absolute; inset: 0; margin: auto; width: 84px; height: 84px; display: grid; place-items: center; border: 0; border-radius: 50%; color: var(--ink); background: var(--bg); box-shadow: 0 8px 26px rgb(20 30 45 / .45); cursor: pointer; }
+.film__play[hidden] { display: none; }
+.film__play svg { width: 44px; height: 44px; }
 .film__open { padding: 8px; text-decoration: underline; text-underline-offset: 4px; font-size: 1rem; }
+@media (min-width: 760px) {
+  .film__stage { width: 100%; height: clamp(460px, 76vh, 760px); }
+  .film__glow { display: block; position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); filter: blur(26px) brightness(.72); }
+  .film__video { width: auto; height: 100%; margin-inline: auto; }
+}

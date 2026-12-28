@@ -22,22 +22,22 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=24">
+  <link rel="stylesheet" href="style.css?v=25">
   <script>document.documentElement.classList.add('js');</script>
-  <script src="config.js?v=24"></script>
-  <script src="content.js?v=24" defer></script>
-  <script src="script.js?v=24" defer></script>
+  <script src="config.js?v=25"></script>
+  <script src="content.js?v=25" defer></script>
+  <script src="script.js?v=25" defer></script>
 </head>
 <body>
   <header class="nav-wrap">
     <nav class="nav" aria-label="ניווט ראשי">
       <a class="logo logo--has-img" href="#top"><img class="logo__img" data-edit-img="brand.logo" data-label="לוגו" src="assets/logo.png" alt="רעותא, בית מדרש" width="86" height="58"></a>
       <div class="nav__links">
-        <a href="#film" data-edit="nav.film" data-label="תפריט: סרטון">סרטון</a>
         <a href="#about" data-edit="nav.about" data-label="תפריט: על הספר">על הספר</a>
         <a href="#quotes" data-edit="nav.quotes" data-label="תפריט: קטעים">קטעים</a>
         <a href="#offers" data-edit="nav.offers" data-label="תפריט: מחירים">מחירים</a>
         <a href="#author" data-edit="nav.author" data-label="תפריט: המחבר">המחבר</a>
+        <a href="#film" data-edit="nav.film" data-label="תפריט: סרטון">סרטון</a>
       </div>
       <a class="btn btn--primary btn--sm" href="#order"><span data-edit="nav.order" data-label="תפריט: כפתור הזמנה">להזמנת הספר</span></a>
     </nav>
@@ -64,21 +64,6 @@
               <div class="book__front"><img class="book__img" data-edit-img="book.cover" data-label="כריכת הספר" src="assets/cover.jpg" alt="כריכת הספר אמונה אמן, חומש שמות, מאת נתן אופנר" width="900" height="1364"></div>
             </div>
           </figure>
-        </div>
-      </div>
-    </section>
-
-    <section class="film" id="film" data-section="סרטון">
-      <div class="wrap film__grid">
-        <div class="film__text rv">
-          <p class="eyebrow" data-edit="film.eyebrow" data-label="שורה קטנה">סרטון</p>
-          <h2 class="title"><span data-edit="film.title1" data-label="כותרת, התחלה">מדברים על</span> <em data-edit="film.title2" data-label="כותרת, מילה מודגשת">הסדרה</em></h2>
-          <p data-edit="film.text" data-label="הסבר" data-type="long">עופר אשחר, אביטל מש, אודיה וחיים שרייבר מספרים על התורה של הרב נתן אופנר ועל סדרת "אמונה אמן", שיוצאת לזכרם של אוריה, מעוז ונערן.</p>
-          <p class="film__note" data-edit="film.note" data-label="הערה קטנה">3 דקות. צולם לקראת צאת הספר על בראשית.</p>
-        </div>
-        <div class="film__box rv">
-          <video class="film__video" controls playsinline preload="none" poster="files/video-full-2.jpg" width="712" height="1280" src="files/video-full.mp4" aria-label="סרטון: מדברים על סדרת אמונה אמן"></video>
-          <a class="film__open" href="files/video-full.mp4" target="_blank" rel="noopener" data-edit="film.open" data-label="קישור מתחת לסרטון">הסרטון לא מתנגן? לפתיחה בחלון נפרד</a>
         </div>
       </div>
     </section>
@@ -174,6 +159,25 @@
           <div><h3 data-edit="support.name" data-label="תמיכה, כותרת (ריק = לא מופיע)">תמיכה בפרויקט</h3>
           <p data-edit="support.text" data-label="תמיכה, הסבר" data-type="long">אפשר גם לתמוך בהוצאת הספרים, בכל סכום שתבחרו.</p></div>
           <a class="btn btn--ghost" href="#order" data-pick="support"><span data-edit="support.cta" data-label="תמיכה, כפתור">לתמיכה בפרויקט</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="film" id="film" data-section="סרטון">
+      <div class="wrap film__stack">
+        <div class="film__text rv">
+          <p class="eyebrow" data-edit="film.eyebrow" data-label="שורה קטנה">סרטון</p>
+          <h2 class="title"><span data-edit="film.title1" data-label="כותרת, התחלה">מדברים על</span> <em data-edit="film.title2" data-label="כותרת, מילה מודגשת">הסדרה</em></h2>
+          <p data-edit="film.text" data-label="הסבר" data-type="long">עופר אשחר, אביטל מש, אודיה וחיים שרייבר מספרים על התורה של הרב נתן אופנר ועל סדרת "אמונה אמן", שיוצאת לזכרם של אוריה, מעוז ונערן.</p>
+          <p class="film__note" data-edit="film.note" data-label="הערה קטנה">צולם לקראת צאת הספר על בראשית.</p>
+        </div>
+        <div class="film__box rv">
+          <div class="film__stage">
+            <canvas class="film__glow" width="64" height="36" aria-hidden="true"></canvas>
+            <video class="film__video" controls playsinline preload="none" poster="files/video-full-2.jpg" width="712" height="1280" src="files/video-full.mp4" aria-label="סרטון: מדברים על סדרת אמונה אמן"></video>
+            <button class="film__play" type="button" aria-label="הפעלת הסרטון" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button>
+          </div>
+          <a class="film__open" href="files/video-full.mp4" target="_blank" rel="noopener" data-edit="film.open" data-label="קישור מתחת לסרטון">הסרטון לא מתנגן? לפתיחה בחלון נפרד</a>
         </div>
       </div>
     </section>
