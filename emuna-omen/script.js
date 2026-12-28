@@ -33,9 +33,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const glow = document.querySelector('.film__glow');
   if (!video || !play || !glow) return;
   const ctx = glow.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
   const paint = (src, w, h) => {
-    const cut = w * 9 / 16; // רצועה רחבה מאזור הפנים
-    try { ctx.drawImage(src, 0, h * .28, w, cut, 0, 0, glow.width, glow.height); } catch { /* הסרטון עוד לא נטען */ }
+    const cut = h * .62; // רק הגוונים, בלי צורות
+    try { ctx.drawImage(src, 0, 0, w, cut, 0, 0, glow.width, glow.height); } catch { /* הסרטון עוד לא נטען */ }
   };
   const poster = new Image();
   poster.onload = () => { if (video.paused) paint(poster, poster.naturalWidth, poster.naturalHeight); };

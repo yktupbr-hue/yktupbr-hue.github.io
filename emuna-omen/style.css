@@ -279,6 +279,6 @@ figcaption { font-size: 15px; }
 .film__open { padding: 8px; text-decoration: underline; text-underline-offset: 4px; font-size: 1rem; }
 @media (min-width: 760px) {
   .film__stage { width: 100%; height: clamp(460px, 76vh, 760px); }
-  .film__glow { display: block; position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); filter: blur(26px) brightness(.72); }
+  .film__glow { display: block; position: absolute; inset: -120px; width: calc(100% + 240px); height: calc(100% + 240px); filter: blur(70px) brightness(.62) saturate(.8); }
   .film__video { width: auto; height: 100%; margin-inline: auto; }
 }
