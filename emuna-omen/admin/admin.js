@@ -244,6 +244,9 @@
   // ---------- הזמנות ----------
   let leadFilter = 'הכל';
   let destFilter = 'הכל';
+  const PAID_FIRST = Boolean(S.CFG.paidFirst);
+  const PAYS = { 'שולמו': l => l.paid, 'ממתינות לתשלום': l => !l.paid, 'הכל': () => true };
+  let payFilter = PAID_FIRST ? 'שולמו' : 'הכל';
   const destOf = l => l.dest || 'תמיכה, בלי ספר';
   const money = n => `${Number(n || 0).toLocaleString('he-IL')} ₪`;
   const day = d => new Date(d).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit' });
@@ -253,11 +256,13 @@
     let leads;
     try { leads = await api.listLeads(); } catch { main.innerHTML = '<p class="adm-empty">לא הצלחנו לטעון את ההזמנות. בדקו את החיבור לאינטרנט ונסו שוב.</p>'; return; }
 
-    const shown = () => leads.filter(l => (leadFilter === 'הכל' || l.status === leadFilter) && (destFilter === 'הכל' || destOf(l) === destFilter));
+    const byPay = () => leads.filter(PAYS[payFilter]);
+    const shown = () => byPay().filter(l => (leadFilter === 'הכל' || l.status === leadFilter) && (destFilter === 'הכל' || destOf(l) === destFilter));
     const draw = () => {
-      const count = s => leads.filter(l => l.status === s).length;
-      root.querySelector('[data-count="leads"]').textContent = count('חדש') || '';
-      const dests = [...new Set(leads.map(destOf))].sort((a, b) => a.localeCompare(b, 'he'));
+      const pool = byPay();
+      const count = s => pool.filter(l => l.status === s).length;
+      root.querySelector('[data-count="leads"]').textContent = leads.filter(l => l.status === 'חדש' && (l.paid || !PAID_FIRST)).length || '';
+      const dests = [...new Set(pool.map(destOf))].sort((a, b) => a.localeCompare(b, 'he'));
       if (destFilter !== 'הכל' && !dests.includes(destFilter)) destFilter = 'הכל';
       const list = shown();
       const sum = list.reduce((n, l) => n + Number(l.amount || 0), 0);
@@ -271,8 +276,10 @@
             <button class="adm-btn adm-btn--ghost-dark adm-btn--sm" data-csv ${list.length ? '' : 'disabled'}>הורדה לאקסל</button>
           </div>
         </div>
-        <div class="adm-filters"><b>מצב:</b>${chip('filter', 'הכל', leadFilter === 'הכל', leads.length)}${STATUSES.map(s => chip('filter', s, s === leadFilter, count(s))).join('')}</div>
-        <div class="adm-filters"><b>לאן:</b>${chip('dest', 'הכל', destFilter === 'הכל')}${dests.map(d => chip('dest', d, d === destFilter, leads.filter(l => destOf(l) === d).length)).join('')}</div>
+        <div class="adm-filters"><b>תשלום:</b>${Object.keys(PAYS).map(p => chip('pay', p, p === payFilter, leads.filter(PAYS[p]).length)).join('')}</div>
+        ${payFilter === 'ממתינות לתשלום' ? '<p class="adm-note">התחילו להזמין, ועוד אין אישור תשלום. מי ששילם בטלפון או מופיע כמשולם ביו-פיי: מסמנים "שולם", וההזמנה עוברת ל"שולמו". לא לשלוח ספרים לפני הסימון.</p>' : ''}
+        <div class="adm-filters"><b>מצב:</b>${chip('filter', 'הכל', leadFilter === 'הכל', pool.length)}${STATUSES.map(s => chip('filter', s, s === leadFilter, count(s))).join('')}</div>
+        <div class="adm-filters"><b>לאן:</b>${chip('dest', 'הכל', destFilter === 'הכל')}${dests.map(d => chip('dest', d, d === destFilter, pool.filter(l => destOf(l) === d).length)).join('')}</div>
         ${list.length ? `<p class="adm-sum">${list.length === 1 ? 'הזמנה אחת' : `${list.length} הזמנות`}, סך הכול ${money(sum)}. סומנו כשולמו: ${money(paid)}.</p>
         <div class="adm-tablewrap"><table class="adm-table">
           <thead><tr><th>הזמנה</th><th>שם וטלפון</th><th>מייל וכתובת</th><th>מה הוזמן</th><th>לאן</th><th>סכום</th><th>שולם</th><th>מצב</th><th></th></tr></thead>
@@ -284,7 +291,7 @@
               <td data-label="מה הוזמן"><span>${esc(l.service)}</span>${l.message ? `<small>הערה: ${esc(l.message)}</small>` : ''}</td>
               <td data-label="לאן"><b>${esc(destOf(l))}</b>${l.point ? `<small>צ'יטה: ${esc(l.point)}</small>` : ''}</td>
               <td data-label="סכום">${money(l.amount)}</td>
-              <td data-label="שולם"><input type="checkbox" data-paid="${esc(l.id)}" aria-label="שולם, הזמנה ${esc(l.order_no)}" ${l.paid ? 'checked' : ''}></td>
+              <td data-label="שולם"><input type="checkbox" data-paid="${esc(l.id)}" aria-label="שולם, הזמנה ${esc(l.order_no)}" ${l.paid ? 'checked' : ''}>${l.paid && l.pay_auto ? '<small>אושר מיו-פיי</small>' : ''}${l.pay_note ? `<small class="adm-warn">${esc(l.pay_note)}</small>` : ''}</td>
               <td data-label="מצב"><select class="adm-select" data-status="${esc(l.id)}" aria-label="מצב, הזמנה ${esc(l.order_no)}">${STATUSES.map(s => `<option ${s === l.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
               <td><button class="adm-link adm-link--danger" data-del="${esc(l.id)}">מחיקה</button></td>
             </tr>`).join('')}</tbody>
@@ -295,6 +302,8 @@
     main.onclick = async e => {
       const f = e.target.closest('[data-filter]');
       if (f) { leadFilter = f.dataset.filter; draw(); return; }
+      const pay = e.target.closest('[data-pay]');
+      if (pay) { payFilter = pay.dataset.pay; draw(); return; }
       const d = e.target.closest('[data-dest]');
       if (d) { destFilter = d.dataset.dest; draw(); return; }
       const del = e.target.closest('[data-del]');
@@ -318,11 +327,12 @@
       if (p) {
         try {
           toast('שומר...');
-          await api.updateLead(p.dataset.paid, { paid: p.checked });
+          const patch = !S.CFG.payReport ? { paid: p.checked } : { paid: p.checked, pay_auto: false, paid_at: p.checked ? new Date().toISOString() : null, ...(p.checked ? { pay_note: null } : {}) };
+          await api.updateLead(p.dataset.paid, patch);
           const lead = leads.find(l => l.id === p.dataset.paid);
-          if (lead) lead.paid = p.checked;
+          if (lead) Object.assign(lead, patch);
           draw();
-          toast(p.checked ? 'סומן כשולם' : 'הסימון הוסר');
+          toast(p.checked ? 'סומן כשולם, ההזמנה ב"שולמו"' : 'הסימון הוסר, ההזמנה ב"ממתינות לתשלום"');
         } catch { p.checked = !p.checked; toast('העדכון נכשל', true); }
         return;
       }

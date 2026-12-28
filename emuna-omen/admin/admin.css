@@ -178,3 +178,6 @@
   .adm-table td:last-child { border-bottom: 0; }
 }
 .adm-downloads { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.adm-note { margin: 0 0 12px; padding: 12px 16px; border-radius: 14px; background: #fff6df; line-height: 1.5; }
+.adm-table small.adm-warn { color: #a5341b; }

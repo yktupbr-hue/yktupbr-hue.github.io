@@ -62,12 +62,14 @@
   const part = n => form().querySelector(`[name="${n}"]`);
   // דף התשלום של יו-פיי נפתח על הסכום של ההזמנה, בלי שהקונה מקליד סכום.
   // בכתובת אין פרטים של הקונה, רק מספר הזמנה, מה הוזמן והסכום.
-  const payLink = (sum, details) => {
+  // t הוא מזהה סודי של ההזמנה: לפיו יו-פיי מדווח לענן שהתשלום עבר (ipnurl), ולפיו הקונה שחוזר רואה אישור (returnurl).
+  const payLink = (sum, details, t) => {
     const account = String(current('pay.account') || '').trim();
     if (!account || !(sum > 0)) return '';
     return 'https://app.upay.co.il/API6/clientsecure/redirectpage.php?' + new URLSearchParams({
       email: account, amount: sum, currency: 'NIS', paymentdetails: details,
-      maxpayments: 1, commissionreduction: 1, livesystem: 1, refername: 'UPAY', lang: 'HE'
+      maxpayments: 1, commissionreduction: 1, livesystem: 1, refername: 'UPAY', lang: 'HE',
+      ...(LIVE && t ? { returnurl: `${location.origin}${location.pathname}?order=${t}`, ipnurl: `${CFG.supabaseUrl}/functions/v1/emuna-pay?t=${t}` } : {})
     });
   };
 
@@ -222,6 +224,36 @@
     if (!res.ok) throw new Error('lead ' + res.status);
   }
 
+  const newToken = () => {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    const b = crypto.getRandomValues(new Uint8Array(16));
+    b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+    return [...b].map((x, i) => ([4, 6, 8, 10].includes(i) ? '-' : '') + x.toString(16).padStart(2, '0')).join('');
+  };
+
+  // ---------- חזרה מדף התשלום ----------
+  async function showPaid() {
+    const token = new URLSearchParams(location.search).get('order');
+    const box = document.getElementById('paid');
+    if (!box || !LIVE || !CFG.payReport || !/^[0-9a-f-]{36}$/i.test(token || '')) return;
+    const show = name => box.querySelectorAll('[data-paid-state]').forEach(el => { el.hidden = el.dataset.paidState !== name; });
+    show('wait');
+    box.hidden = false;
+    box.querySelector('button').addEventListener('click', () => { box.hidden = true; });
+    history.replaceState(null, '', location.pathname);
+    // ההודעה מיו-פיי יכולה להגיע כמה שניות אחרי הקונה
+    for (let i = 0; i < 8; i++) {
+      try {
+        const res = await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/eo_pay_status`, { method: 'POST', headers: headers(), body: JSON.stringify({ p_token: token }), signal: AbortSignal.timeout(8000) });
+        const row = res.ok && (await res.json())[0];
+        if (row) box.querySelector('.paid__no').textContent = `הזמנה ${row.order_no}`;
+        if (row && row.paid) { show('yes'); return; }
+      } catch { /* מנסים שוב */ }
+      await new Promise(r => setTimeout(r, 2500));
+    }
+    show('unsure');
+  }
+
   // ---------- טופס הפניות ----------
   function setupForm() {
     const form = document.getElementById('lead-form');
@@ -270,7 +302,9 @@
       const idno = field('idno').value.replace(/[\s-]/g, '');
       if (support && idno && !validId(idno)) { say('מספר תעודת הזהות לא תקין', true); field('idno').focus(); return; }
       const item = itemText().slice(0, 200);
+      const token = LIVE && CFG.payReport ? newToken() : '';
       const lead = {
+        ...(token ? { pay_token: token } : {}),
         order_no: number,
         name: name.slice(0, 80),
         phone: phone.slice(0, 20),
@@ -292,7 +326,7 @@
         [...form.children].forEach(el => { if (!el.matches(keep)) el.hidden = true; });
         form.querySelector(support ? '.lead__done--support' : '.lead__done').hidden = false;
         const pay = form.querySelector('.lead__pay');
-        const link = payLink(total(), support ? `${item}, הזמנה ${number}` : `תשלום עבור ספרים, הזמנה ${number}: ${item}${delivery ? ' + משלוח' : ''}`);
+        const link = payLink(total(), support ? `${item}, הזמנה ${number}` : `תשלום עבור ספרים, הזמנה ${number}: ${item}${delivery ? ' + משלוח' : ''}`, token);
         form.querySelector('.lead__phone').hidden = !String(current('contact.phone') || '').trim();
         if (link) { pay.href = link; pay.hidden = false; form.querySelector('.lead__payhint').hidden = false; }
       } catch {
@@ -307,6 +341,7 @@
     collectDefaults();
     // הטופס מוכן מיד, עוד לפני שהתוכן מגיע מהענן, כדי שהזמנה לא תלך לאיבוד ברשת איטית
     setupForm();
+    showPaid();
     try { Object.assign(state, await loadContent()); } catch { /* נשארים עם התוכן המקורי */ }
     apply(state);
 
@@ -319,10 +354,10 @@
     if (new URLSearchParams(location.search).has('admin')) {
       const css = document.createElement('link');
       css.rel = 'stylesheet';
-      css.href = 'admin/admin.css?v=20';
+      css.href = 'admin/admin.css?v=21';
       document.head.append(css);
       const js = document.createElement('script');
-      js.src = 'admin/admin.js?v=20';
+      js.src = 'admin/admin.js?v=21';
       document.body.append(js);
     }
   }
