@@ -262,3 +262,11 @@ figcaption { font-size: 15px; }
 .paid__card { width: min(440px, 100%); padding: 32px 26px; border-radius: 28px; text-align: center; color: var(--ink); background: var(--bg); box-shadow: var(--shadow); font-size: 1.2rem; line-height: 1.5; }
 .paid__card > * + * { margin-top: 14px; }
 .paid__no { font-weight: 700; color: var(--yellow); }
+
+/* סרטון */
+.film { padding: 76px 0; background: var(--surface); }
+.film__grid { display: grid; gap: 30px; justify-items: center; }
+.film__text { display: grid; gap: 12px; max-width: 46ch; font-size: 1.12rem; line-height: 1.65; }
+.film__note { color: var(--muted); font-size: 1rem; }
+.film__video { display: block; width: min(340px, 100%); height: auto; aspect-ratio: 712 / 1280; border-radius: 26px; background: var(--ink); box-shadow: var(--shadow); }
+@media (min-width: 860px) { .film__grid { grid-template-columns: minmax(0, 500px) 340px; justify-content: center; align-items: center; justify-items: start; gap: 90px; } }
