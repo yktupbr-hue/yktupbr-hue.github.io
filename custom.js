@@ -406,7 +406,7 @@
         ${d.matnas.length ? `<table class="rep-table"><thead><tr><th>תאריך</th><th>תלמיד</th><th>דקות</th></tr></thead>
           <tbody>${d.matnas.map(l => `<tr><td>${h.esc(dateOf(l.when))}</td><td>${h.esc((student(l.student) || {}).name || '')}</td><td>${lessonMinutes(l)}</td></tr>`).join('')}</tbody>
           <tfoot><tr><td>סה"כ</td><td>${d.matnas.length} שיעורים</td><td>${hours(mMin)} ש׳</td></tr></tfoot></table>
-          <div class="btn-row no-print"><button class="btn btn--primary btn--sm" data-copy-matnas="${d.key}">${h.icon('file')}העתקת הדיווח</button><button class="btn btn--ghost btn--sm" data-csv-matnas="${d.key}">${h.icon('download')}אקסל</button></div>`
+          <div class="btn-row no-print"><a class="btn btn--primary btn--sm" href="#/x/matnas-form?m=${d.key}">${h.icon('file')}טופס למתנ"ס</a><button class="btn btn--ghost btn--sm" data-copy-matnas="${d.key}">${h.icon('file')}העתקת הדיווח</button><button class="btn btn--ghost btn--sm" data-csv-matnas="${d.key}">${h.icon('download')}אקסל</button></div>`
           : '<div class="empty" style="margin-top:12px">עוד לא דווחו שיעורי מתנ"ס בחודש הזה.</div>'}
       </section>
 

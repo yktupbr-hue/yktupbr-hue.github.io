@@ -36,7 +36,7 @@ iframe{position:absolute;width:375px;height:600px;left:-9999px;top:0;border:0}
     catch (e) { add('הזיכרון של הדפדפן', false, msg(e)); }
     add('הכניסה האישית שמורה כאן', hasKey, hasKey ? '' : 'צריך לפתוח פעם אחת את הקישור האישי הארוך');
 
-    var files = ['index.html', 'app.css', 'app.js', 'blueprint.js', 'config.js', 'custom.js', 'drums.js', 'curriculum.js', 'supabase.min.js'], fail = [];
+    var files = ['index.html', 'app.css', 'app.js', 'blueprint.js', 'config.js', 'custom.js', 'drums.js', 'curriculum.js', 'matnas.js', 'supabase.min.js'], fail = [];
     await Promise.all(files.map(function (f) { return get(f).then(function (x) { return x.r.text().then(function (t) { if (!x.r.ok || (/\.js$/.test(f) && /^\s*</.test(t))) fail.push(f + ' ' + x.r.status); }); }).catch(function (e) { fail.push(f + ' ' + msg(e)); }); }));
     add('קבצי האפליקציה', !fail.length, fail.join(' · '));
 
