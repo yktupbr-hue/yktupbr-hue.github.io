@@ -472,7 +472,7 @@
   }
 
   // ---------- טקסטים ----------
-  const isSetting = k => k.startsWith('contact.') || k.startsWith('seo.') || k.startsWith('theme.') || k.startsWith('brand.') || /^(p\d\.price|ship\..+|order\.link)$/.test(k);
+  const isSetting = k => k.startsWith('contact.') || k.startsWith('seo.') || k.startsWith('theme.') || k.startsWith('brand.') || /^(p\d\.price|p1\.full|ship\..+|order\.link)$/.test(k);
 
   function fieldHtml(f) {
     const value = f.key in dirty ? (dirty[f.key] ?? S.defaults[f.key]) : S.current(f.key);
@@ -568,7 +568,7 @@
   function viewSettings(main) {
     const all = fields();
     const pick = keys => keys.map(k => all.find(f => f.key === k)).filter(Boolean);
-    const contact = pick(['p1.price', 'p2.price', 'p3.price', 'p4.price', 'p5.price', 'ship.price', 'ship.places', 'pay.account', 'contact.whatsapp', 'contact.wa_message', 'contact.phone', 'brand.name', 'brand.tagline']);
+    const contact = pick(['p1.price', 'p1.full', 'p2.price', 'p3.price', 'p4.price', 'p5.price', 'ship.price', 'ship.places', 'pay.account', 'contact.whatsapp', 'contact.wa_message', 'contact.phone', 'brand.name', 'brand.tagline']);
     const seo = pick(['seo.title', 'seo.description']);
     const colors = [['theme.ink', 'צבע כהה (רקעים וכותרות)'], ['theme.blue', 'צבע משני'], ['theme.yellow', 'צבע הדגשה (כפתורים)'], ['theme.teal', 'צבע האור']];
     main.innerHTML = `

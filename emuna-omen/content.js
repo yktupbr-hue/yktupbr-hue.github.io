@@ -96,7 +96,7 @@
     box.querySelectorAll('.lead__book').forEach((row, i) => {
       const name = String(current(BOOKS[i] + '.name') || '').trim();
       row.hidden = !name;
-      row.firstChild.textContent = `${name}: ${current(BOOKS[i] + '.price')}`;
+      row.firstChild.textContent = `${name}: ${current(BOOKS[i] + '.price')}` + (i === 0 && amount('p1.full') > amount('p1.price') ? `, במקום ${amount('p1.full')} ₪` : '');
       row.querySelector('input').setAttribute('aria-label', `כמות, ${name}`);
       row.querySelector('[data-step="1"]').setAttribute('aria-label', `עוד אחד, ${name}`);
       row.querySelector('[data-step="-1"]').setAttribute('aria-label', `אחד פחות, ${name}`);
@@ -114,8 +114,9 @@
   function booksPrice() {
     const [s, b, w] = BOOKS.map(count);
     const [ps, pb, pw] = BOOKS.map(p => amount(p + '.price'));
-    const full = s * ps + b * pb + w * pw;
-    let best = full;
+    // full: המחיר הרגיל, לפני המבצע
+    const full = s * Math.max(ps, amount('p1.full')) + b * pb + w * pw;
+    let best = s * ps + b * pb + w * pw;
     for (let three = 0; three <= Math.min(s, b, w); three++) {
       for (const two of [0, Math.min(s, b) - three]) {
         best = Math.min(best, three * amount('p3.price') + two * amount('p2.price') + (s - three - two) * ps + (b - three - two) * pb + (w - three) * pw);
@@ -142,7 +143,7 @@
     form().querySelector('.lead__total').textContent = total() ? `סך הכול: ${total()} ₪` : '';
     const { full, best } = booksPrice();
     form().querySelector('.lead__detail').textContent = s || !bookCount() ? '' : [
-      full > best && `כולל הנחת חבילה של ${full - best} ₪`,
+      full > best && `במבצע, במקום ${full} ₪`,
       isDelivery() && `כולל משלוח, ${amount('ship.price')} ₪`
     ].filter(Boolean).join(' · ');
   }
@@ -354,10 +355,10 @@
     if (new URLSearchParams(location.search).has('admin')) {
       const css = document.createElement('link');
       css.rel = 'stylesheet';
-      css.href = 'admin/admin.css?v=27';
+      css.href = 'admin/admin.css?v=28';
       document.head.append(css);
       const js = document.createElement('script');
-      js.src = 'admin/admin.js?v=27';
+      js.src = 'admin/admin.js?v=28';
       document.body.append(js);
     }
   }
