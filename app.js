@@ -748,7 +748,8 @@
     }, 25000);
     try {
       await loadScript(SUPABASE_JS);
-      sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey);
+      // lock: בלי נעילה בין חלונות. בטלפון חלון קפוא ברקע יכול להחזיק אותה ולתקוע את הפתיחה
+      sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { lock: (_name, _wait, fn) => fn() } });
       ({ data: { session } } = await sb.auth.getSession());
       // קישור אישי (?k=...): נכנסים בלי מייל וסיסמה. המפתח נשמר במכשיר לפעמים הבאות.
       const KEY_STORE = STORE_KEY + ':key';

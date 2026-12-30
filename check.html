@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>בדיקת האפליקציה</title>
+<style>
+body{font-family:system-ui,Arial,sans-serif;background:#FFF9EF;color:#142E3F;margin:0;padding:18px;font-size:17px;line-height:1.5}
+h1{font-size:23px;margin:0 0 4px}.row{background:#fff;border-radius:14px;padding:10px 14px;margin:8px 0}.row small{display:block;color:#5b6b75;word-break:break-word}
+#end{font-weight:700;margin:14px 0}button{display:block;width:100%;border:0;border-radius:16px;padding:16px;font:inherit;font-weight:700;background:#C04A49;color:#fff;margin-top:14px}
+iframe{position:absolute;width:375px;height:600px;left:-9999px;top:0;border:0}
+</style>
+</head>
+<body>
+<h1>בדיקת האפליקציה</h1>
+<div>הבדיקה לוקחת עד חצי דקה.</div>
+<div id="rows"></div><div id="end">בודק...</div>
+<button id="fix" hidden>תיקון ופתיחת האפליקציה</button>
+<script src="config.js"></script>
+<script>
+(function () {
+  var KEY = 'lazy-app:tal-drums:key';
+  var rows = document.getElementById('rows'), bad = [];
+  function add(name, ok, more) {
+    var d = document.createElement('div'); d.className = 'row';
+    d.textContent = (ok ? '✅ ' : '❌ ') + name;
+    if (more) { var s = document.createElement('small'); s.textContent = more; d.appendChild(s); }
+    rows.appendChild(d); if (!ok) bad.push(name);
+  }
+  function timed(p, ms) { return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error('אין תשובה')); }, ms); })]); }
+  function get(url, opt) { var t = Date.now(); return timed(fetch(url, Object.assign({ cache: 'no-store' }, opt)), 12000).then(function (r) { return { r: r, ms: Date.now() - t }; }); }
+  function msg(e) { return String((e && e.message) || e).slice(0, 160); }
+
+  async function run() {
+    var hasKey = false;
+    try { localStorage.setItem('check-test', '1'); localStorage.removeItem('check-test'); add('הזיכרון של הדפדפן עובד', true); hasKey = !!localStorage.getItem(KEY); }
+    catch (e) { add('הזיכרון של הדפדפן', false, msg(e)); }
+    add('הכניסה האישית שמורה כאן', hasKey, hasKey ? '' : 'צריך לפתוח פעם אחת את הקישור האישי הארוך');
+
+    var files = ['index.html', 'app.css', 'app.js', 'blueprint.js', 'config.js', 'custom.js', 'drums.js', 'curriculum.js', 'supabase.min.js'], fail = [];
+    await Promise.all(files.map(function (f) { return get(f).then(function (x) { return x.r.text().then(function (t) { if (!x.r.ok || (/\.js$/.test(f) && /^\s*</.test(t))) fail.push(f + ' ' + x.r.status); }); }).catch(function (e) { fail.push(f + ' ' + msg(e)); }); }));
+    add('קבצי האפליקציה', !fail.length, fail.join(' · '));
+
+    var C = window.APP_CONFIG || {};
+    try { var x = await get(C.supabaseUrl + '/auth/v1/settings', { headers: { apikey: C.supabaseKey } }); add('הענן שבו נשמרים הנתונים', x.r.ok, 'תשובה ' + x.r.status + ' תוך ' + x.ms + ' אלפיות שנייה'); }
+    catch (e) { add('הענן שבו נשמרים הנתונים', false, msg(e) + ' · ייתכן שהסינון חוסם: ' + String(C.supabaseUrl).replace('https://', '')); }
+
+    var errors = [];
+    var how = await new Promise(function (done) {
+      var f = document.createElement('iframe'), n = 0; f.src = 'index.html';
+      f.onload = function () { try { f.contentWindow.addEventListener('error', function (e) { errors.push(e.message || 'קובץ שלא נטען'); }, true); } catch (e) { errors.push(msg(e)); } };
+      document.body.appendChild(f);
+      var t = setInterval(function () {
+        var d = null; try { d = f.contentDocument; } catch (e) { errors.push(msg(e)); }
+        var box = d && d.getElementById('app'), nav = d && d.querySelector('.nav'), h1 = d && d.querySelector('.login h1'), p = d && d.querySelector('.login p');
+        var end = nav ? 'open' : d && d.querySelector('#l-email') ? 'login' : h1 && /לא הצלחנו|נתקעה/.test(h1.textContent) ? 'error: ' + h1.textContent + ' ' + (p ? p.textContent : '') : '';
+        if (end || ++n > 56) { clearInterval(t); done(end || (box && box.textContent.trim() ? 'error: נתקע על "טוען"' : 'error: המסך נשאר ריק')); f.remove(); }
+      }, 500);
+    });
+    if (how === 'open') add('האפליקציה נפתחת', true, errors.join(' · '));
+    else if (how === 'login') add('האפליקציה נפתחת, אבל מבקשת כניסה', false, 'פותחים שוב את הקישור האישי הארוך');
+    else add('פתיחת האפליקציה', false, how.replace('error: ', '') + (errors.length ? ' · ' + errors.join(' · ') : ''));
+
+    var sw = '';
+    try { var reg = await navigator.serviceWorker.getRegistration('./'); sw = (await caches.keys()).join(', ') + (reg ? '' : ' (בלי עובד רקע)'); } catch (e) { sw = msg(e); }
+    var info = document.createElement('div'); info.className = 'row'; info.innerHTML = '<small dir="ltr"></small>'; info.firstChild.textContent = navigator.userAgent + ' | ' + sw; rows.appendChild(info);
+    document.getElementById('end').textContent = bad.length ? 'נמצאה בעיה. מצלמים את המסך הזה ושולחים.' : 'הכול תקין. לוחצים על הכפתור למטה.';
+    document.getElementById('fix').hidden = false;
+  }
+
+  // מנקה רק את הקבצים והחיבור השמורים של האפליקציה בטלפון. הנתונים בענן והכניסה האישית נשארים
+  document.getElementById('fix').onclick = async function () {
+    this.disabled = true; this.textContent = 'רגע...';
+    try { var reg = await navigator.serviceWorker.getRegistration('./'); if (reg) await reg.unregister(); } catch (e) {}
+    try { var ks = await caches.keys(); await Promise.all(ks.filter(function (k) { return k.indexOf('tal-drums') === 0; }).map(function (k) { return caches.delete(k); })); } catch (e) {}
+    try { if (localStorage.getItem(KEY)) localStorage.removeItem('sb-' + new URL(window.APP_CONFIG.supabaseUrl).host.split('.')[0] + '-auth-token'); } catch (e) {}
+    location.replace('index.html?r=' + Date.now());
+  };
+  run().catch(function (e) { add('הבדיקה עצמה', false, msg(e)); document.getElementById('end').textContent = 'מצלמים את המסך הזה ושולחים.'; });
+})();
+</script>
+</body>
+</html>
