@@ -747,7 +747,10 @@
       root.innerHTML = '<div class="login"><div class="card"><h1>הטעינה נתקעה</h1><p class="muted">האפליקציה נפתחה, אבל אין תשובה מהענן שבו נשמרים הנתונים. כדאי לבדוק את האינטרנט, ואם יש סינון בטלפון, שהוא מאשר גם את הכתובת <span class="ltr">' + esc(new URL(CFG.supabaseUrl).host) + '</span></p><button class="btn btn--primary" type="button" onclick="location.reload()">לנסות שוב</button></div></div>';
     }, 25000);
     try {
-      await loadScript(SUPABASE_JS);
+      // ניסיון שני מהרשת, למקרה שהעותק השמור או הקליטה נכשלו. אם גם הוא נכשל, אומרים מה בדיוק לא הגיע
+      await loadScript(SUPABASE_JS).catch(() => {});
+      if (!window.supabase) await loadScript(SUPABASE_JS + '?r=' + Date.now()).catch(() => {});
+      if (!window.supabase) throw new Error('הטלפון לא מצליח לטעון את הקובץ שמתחבר לענן (' + SUPABASE_JS + '). שאר האפליקציה נטענה, ולכן ייתכן שהסינון חוסם אותו.');
       // lock: בלי נעילה בין חלונות. בטלפון חלון קפוא ברקע יכול להחזיק אותה ולתקוע את הפתיחה
       sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { lock: (_name, _wait, fn) => fn() } });
       ({ data: { session } } = await sb.auth.getSession());
@@ -775,7 +778,7 @@
       window.addEventListener('hashchange', render);
     } catch (err) {
       clearTimeout(slow);
-      root.innerHTML = `<div class="login"><div class="card"><h1>לא הצלחנו להתחבר</h1><p class="muted">${esc(err.message || 'בדקו את החיבור לאינטרנט ונסו שוב.')}</p><button class="btn btn--primary" type="button" onclick="location.reload()">לנסות שוב</button></div></div>`;
+      root.innerHTML = `<div class="login"><div class="card"><h1>לא הצלחנו להתחבר</h1><p class="muted">${esc(err.message || 'בדקו את החיבור לאינטרנט ונסו שוב.')}</p><button class="btn btn--primary" type="button" onclick="location.reload()">לנסות שוב</button><p><a href="check.html">בדיקה מה לא עובד</a></p></div></div>`;
     }
   }
 
