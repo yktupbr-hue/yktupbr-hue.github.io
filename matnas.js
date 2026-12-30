@@ -1,6 +1,6 @@
 /* טופס "דו"ח עבודה חודשי" של המתנ"ס, ממולא מהשיעורים שהתקיימו.
    הטופס הוא ציור אחד (SVG), ולכן המסך, ההדפסה והתמונה זהים.
-   תעודת זהות, תאריך וחתימה נשארים ריקים בכוונה: ממלאים ביד, והם לא נשמרים כאן. */
+   תעודת זהות וחתימה: טל ממלא פעם אחת במסך, והן נשמרות רק בזיכרון של המכשיר. לא בענן ולא בקוד. */
 (function () {
   const LA = window.LazyApp;
   if (!LA) return;
@@ -10,6 +10,21 @@
   const pad = n => String(n).padStart(2, '0');
   const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
   const monthOf = k => { const m = /^(\d{4})-(\d\d)$/.exec(k || ''); return m ? new Date(+m[1], +m[2] - 1, 1) : new Date(new Date().getFullYear(), new Date().getMonth(), 1); };
+
+  // ---------- פרטים אישיים: רק במכשיר הזה ----------
+  const ID_KEY = 'lazy-app:tal-drums:matnas-id', SIGN_KEY = 'lazy-app:tal-drums:matnas-sign';
+  const load = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+  const store = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); return true; } catch { return false; } };
+  const idOk = v => /^\d{9}$/.test(v) && [...v].reduce((a, c, i) => { const n = +c * (i % 2 + 1); return a + (n > 9 ? n - 9 : n); }, 0) % 10 === 0;
+  // חתימה: רשימת קווים, כל קו [[x,y],...]
+  const loadSign = () => { try { const v = JSON.parse(load(SIGN_KEY) || '[]'); return Array.isArray(v) ? v.map(st => st.map(q => [+q[0] || 0, +q[1] || 0])) : []; } catch { return []; } };
+  const strokePath = strokes => strokes.map(st => 'M' + st.map(q => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join('L') + (st.length === 1 ? 'l.1 0' : '')).join('');
+  function signSvg(strokes, x, y, w, hh) {
+    const all = strokes.flat(); if (!all.length) return '';
+    const xs = all.map(q => q[0]), ys = all.map(q => q[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), bw = Math.max(...xs) - x0, bh = Math.max(...ys) - y0;
+    const k = Math.min(w / (bw || 1), hh / (bh || 1), 1);
+    return `<path transform="translate(${(x + (w - bw * k) / 2).toFixed(1)} ${(y + hh - bh * k).toFixed(1)}) scale(${k.toFixed(4)}) translate(${-x0} ${-y0})" d="${strokePath(strokes)}" fill="none" stroke="#000" stroke-width="${(1.7 / k).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
 
   function collect(h, month) {
     const st = Object.fromEntries((h.rows.students || []).map(s => [s.id, s]));
@@ -24,19 +39,19 @@
     return { days, total, other, open: mine.filter(l => l.status === PLANNED && new Date(l.when) < new Date()).length, canceled: mine.filter(l => l.status === CANCELED).length };
   }
 
-  function form(month, d, name, esc) {
+  function form(month, d, me, esc) {
     const o = [];
     const line = (x1, y1, x2, y2, w = 1.2) => o.push(`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#000" stroke-width="${w}"/>`);
     const text = (x, y, s, size = 17, more = '') => o.push(`<text x="${x}" y="${y}" font-size="${size}" ${more}>${esc(String(s))}</text>`);
-    const mid = 'text-anchor="middle"', bold = 'font-weight="700"', ink = 'text-anchor="middle" font-weight="700" fill="#12308f" font-family="Arial, sans-serif"';
+    const mid = 'text-anchor="middle"', bold = 'font-weight="700"', ink = 'text-anchor="middle" font-weight="700" fill="#000" font-family="Arial, sans-serif"';
     o.push(`<image href="${LOGO}" x="341" y="28" width="112" height="79"/>`);
     text(714, 122, 'בס"ד', 16, bold);
     text(W / 2, 134, 'מרכז תקוותנו קרית ארבע חברון', 17, mid);
     text(W / 2, 162, 'דו"ח עבודה חודשי למורים למוסיקה', 21, `${mid} ${bold} text-decoration="underline"`);
     text(506, 194, 'חודש ושנה:', 17, bold); line(290, 197, 410, 197);
     text(350, 192, `${pad(month.getMonth() + 1)}/${month.getFullYear()}`, 17, `${ink} direction="ltr"`);
-    text(714, 226, 'שם המורה:', 17, bold); line(450, 229, 620, 229); text(535, 224, name, 17, ink);
-    text(280, 226, 'ת.ז:', 17, bold); line(80, 229, 238, 229);
+    text(714, 226, 'שם המורה:', 17, bold); line(450, 229, 620, 229); text(535, 224, me.name, 17, ink);
+    text(280, 226, 'ת.ז:', 17, bold); line(80, 229, 238, 229); if (me.id) text(159, 224, me.id, 17, `${ink} direction="ltr"`);
     // הטבלה
     const L = 280, R = 514, A = 354, B = 428, T = 244, RH = 19.2, top = T + 42;
     const bot = top + 31 * RH, end = bot + 23;
@@ -56,19 +71,23 @@
     // החלק התחתון
     text(714, end + 30, 'הערות:', 16, bold); line(80, end + 33, 652, end + 33); line(80, end + 58, 714, end + 58); line(80, end + 83, 714, end + 83);
     text(714, end + 112, 'הריני מצהיר/ה שכל הפרטים שמסרתי לעיל - שלמים, נכונים ומדויקים.', 16, bold);
-    text(714, end + 148, 'תאריך:', 16, bold); line(540, end + 151, 652, end + 151);
-    text(530, end + 148, 'חתימת העובד:', 16, bold); line(312, end + 151, 418, end + 151);
+    text(714, end + 148, 'תאריך:', 16, bold); line(540, end + 151, 652, end + 151); if (me.date) text(596, end + 146, me.date, 15.5, `${ink} direction="ltr"`);
+    text(530, end + 148, 'חתימת העובד:', 16, bold); line(312, end + 151, 418, end + 151); o.push(signSvg(me.sign, 317, end + 116, 96, 33));
     text(302, end + 148, 'אישור הנהלה:', 16, bold); line(80, end + 151, 192, end + 151);
     text(W / 2, end + 188, 'קרן ילדנו מרכז תקוותנו – קריית ארבע-חברון', 16, `${mid} ${bold}`);
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" direction="rtl" font-family="David, 'Times New Roman', serif" role="img" aria-label="דוח עבודה חודשי"><rect width="${W}" height="${H}" fill="#fff"/>${o.join('')}</svg>`;
   }
 
+  const isoDay = d => `${keyOf(d)}-${pad(d.getDate())}`;
+  const signDate = () => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(dateValue); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
+  let dateValue = isoDay(new Date()), draft = null; // draft: חתימה שמציירים עכשיו ועוד לא נשמרה
   let current = { svg: '', name: '', toast: () => {} };
 
   LA.view('matnas-form', (params, h) => {
     const month = monthOf(params.get('m')), key = keyOf(month), d = collect(h, month);
     const title = month.toLocaleDateString('he-IL', { month: 'long', year: 'numeric' });
-    current = { svg: form(month, d, TEACHER, h.esc), name: `דיווח שיעורים מתנס - ${title}`, toast: h.toast };
+    const id = load(ID_KEY), sign = loadSign();
+    current = { h, svg: form(month, d, { name: TEACHER, id, sign, date: signDate() }, h.esc), name: `דיווח שיעורים מתנס - ${title}`, toast: h.toast };
     const go = n => { const x = new Date(month); x.setMonth(x.getMonth() + n); return `<a class="btn btn--ghost btn--sm" href="#/x/matnas-form?m=${keyOf(x)}">${n < 0 ? h.icon('back') : ''}${h.esc(x.toLocaleDateString('he-IL', { month: 'long' }))}</a>`; };
     const warn = [];
     if (d.open) warn.push(`${d.open === 1 ? 'שיעור אחד שכבר עבר עוד לא סומן' : `${d.open} שיעורים שכבר עברו עוד לא סומנו`} "התקיים" או "בוטל", ולכן לא נספרו.`);
@@ -77,10 +96,44 @@
     return `${h.top('טופס למתנ"ס', title, `#/x/report?m=${key}`)}
       <div class="rep-nav">${go(-1)}<b>${h.esc(title)}</b>${go(1)}</div>
       ${warn.length ? `<section class="card set"><h3>לבדוק לפני ששולחים</h3>${warn.map(w => `<p class="muted">${h.esc(w)}</p>`).join('')}</section>` : ''}
-      <section class="card set"><p class="muted">${n} שיעורים שהתקיימו.${d.canceled ? ` ${d.canceled === 1 ? 'שיעור אחד שבוטל לא נספר' : `${d.canceled} שיעורים שבוטלו לא נספרו`}.` : ''} תעודת זהות, תאריך וחתימה ממלאים ביד.</p>
+      <section class="card set"><p class="muted">${n} שיעורים שהתקיימו.${d.canceled ? ` ${d.canceled === 1 ? 'שיעור אחד שבוטל לא נספר' : `${d.canceled} שיעורים שבוטלו לא נספרו`}.` : ''}</p>
         <div class="btn-row"><button class="btn btn--primary btn--sm" type="button" data-mform="print">${h.icon('file')}הדפסה או PDF</button><button class="btn btn--ghost btn--sm" type="button" data-mform="image">${h.icon('download')}שליחה כתמונה</button></div></section>
+      <details class="card set mdet" ${id && sign.length ? '' : 'open'}><summary>הפרטים שלי בטופס${id && sign.length ? '' : ' (צריך למלא פעם אחת)'}</summary>
+        <div class="f"><label for="mf-id">תעודת זהות</label><input id="mf-id" type="text" inputmode="numeric" autocomplete="off" maxlength="9" dir="ltr" value="${h.esc(id)}"></div>
+        <div class="f"><label for="mf-date">תאריך החתימה</label><input id="mf-date" type="date" value="${h.esc(dateValue)}"></div>
+        <p class="mlab">חתימה: מציירים כאן עם האצבע או העכבר</p><canvas id="mf-sign" class="msign" width="640" height="220" aria-label="מקום לחתימה"></canvas>
+        <div class="btn-row"><button class="btn btn--primary btn--sm" type="button" data-mform="save">שמירה</button><button class="btn btn--ghost btn--sm" type="button" data-mform="clear">ניקוי החתימה</button></div>
+        <p class="muted">תעודת הזהות והחתימה נשמרות רק במכשיר הזה, ולא בענן. במכשיר אחר ממלאים שוב.</p></details>
       <div class="mform">${current.svg}</div><div style="height:20px"></div>`;
   });
+
+  // ---------- ציור החתימה ----------
+  const strokes = () => draft || loadSign();
+  function paint(c) {
+    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
+    g.lineWidth = 5; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#000';
+    g.stroke(new Path2D(strokePath(strokes())));
+  }
+  const at = (c, e) => { const b = c.getBoundingClientRect(); return [(e.clientX - b.left) * c.width / b.width, (e.clientY - b.top) * c.height / b.height].map(n => Math.round(n * 10) / 10); };
+  let drawing = false;
+  document.addEventListener('pointerdown', e => {
+    const c = e.target; if (c.id !== 'mf-sign') return;
+    e.preventDefault(); drawing = true; try { c.setPointerCapture(e.pointerId); } catch { /* ריק */ }
+    draft = strokes().slice(); draft.push([at(c, e)]); paint(c);
+  });
+  document.addEventListener('pointermove', e => { const c = e.target; if (!drawing || c.id !== 'mf-sign') return; draft[draft.length - 1].push(at(c, e)); paint(c); });
+  for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, () => { drawing = false; });
+  // המסך נבנה מחדש אחרי כל שינוי, ולכן מציירים את החתימה השמורה כשהיא מופיעה
+  new MutationObserver(() => { const c = document.getElementById('mf-sign'); if (c && !c.dataset.ready) { c.dataset.ready = '1'; draft = null; paint(c); } }).observe(document.body, { childList: true, subtree: true });
+
+  function saveMe() {
+    const id = document.getElementById('mf-id').value.replace(/\D/g, '');
+    if (id && !idOk(id)) { current.toast('מספר תעודת הזהות לא תקין. כדאי לבדוק את הספרות (9 ספרות).'); return; }
+    dateValue = document.getElementById('mf-date').value;
+    const ok = store(ID_KEY, id) && store(SIGN_KEY, strokes().length ? JSON.stringify(strokes()) : '');
+    current.h.render();
+    current.toast(ok ? 'נשמר, והטופס עודכן.' : 'המכשיר לא מאפשר לשמור. הפרטים לא נשמרו.');
+  }
 
   function print() {
     const box = document.createElement('div'), css = document.createElement('style');
@@ -115,11 +168,13 @@
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-mform]');
     if (!b) return;
-    if (b.dataset.mform === 'print') print();
+    if (b.dataset.mform === 'save') saveMe();
+    else if (b.dataset.mform === 'clear') { draft = []; paint(document.getElementById('mf-sign')); }
+    else if (b.dataset.mform === 'print') print();
     else image().catch(() => current.toast('לא הצלחנו להכין תמונה. נסו "הדפסה או PDF".'));
   });
 
   const css = document.createElement('style');
-  css.textContent = '.mform{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff}.mform svg{display:block;width:100%;height:auto}';
+  css.textContent = '.mform{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff}.mform svg{display:block;width:100%;height:auto}.mdet summary{font-weight:700;cursor:pointer}.mdet .f{margin-top:12px}.mdet .mlab{margin:14px 0 6px;font-weight:700}.msign{display:block;width:100%;max-width:420px;height:auto;background:#fff;border:2px dashed var(--line);border-radius:14px;touch-action:none;cursor:crosshair}';
   document.head.append(css);
 })();
