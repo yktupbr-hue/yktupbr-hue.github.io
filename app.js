@@ -742,6 +742,10 @@
     }
     applyTheme();
     root.innerHTML = '<div class="login"><p class="muted">טוען...</p></div>';
+    // אם משהו נתקע (רשת או סינון), לא נשארים על "טוען" בלי הסבר
+    const slow = setTimeout(() => {
+      root.innerHTML = '<div class="login"><div class="card"><h1>הטעינה נתקעה</h1><p class="muted">האפליקציה נפתחה, אבל אין תשובה מהענן שבו נשמרים הנתונים. כדאי לבדוק את האינטרנט, ואם יש סינון בטלפון, שהוא מאשר גם את הכתובת <span class="ltr">' + esc(new URL(CFG.supabaseUrl).host) + '</span></p><button class="btn btn--primary" type="button" onclick="location.reload()">לנסות שוב</button></div></div>';
+    }, 25000);
     try {
       await loadScript(SUPABASE_JS);
       sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey);
@@ -759,16 +763,18 @@
         session.linked = true;
       }
       else if (session && session.user && session.user.is_anonymous && linkKey) await sb.rpc('join_with_key', { p_key: linkKey });
-      if (!session) { renderLogin(); sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_IN' && s) location.reload(); }); return; }
-      if (!session.linked && !(session.user && session.user.is_anonymous)) await askPassword(session);
+      if (!session) { clearTimeout(slow); renderLogin(); sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_IN' && s) location.reload(); }); return; }
+      if (!session.linked && !(session.user && session.user.is_anonymous)) { clearTimeout(slow); await askPassword(session); }
       root.innerHTML = '<div class="login"><p class="muted">טוען...</p></div>';
       await loadLive();
+      clearTimeout(slow);
       applyTheme();
       render();
       READY = true; readyFns.splice(0).forEach(fn => fn(helpers));
       window.addEventListener('hashchange', render);
     } catch (err) {
-      root.innerHTML = `<div class="login"><div class="card"><h1>לא הצלחנו להתחבר</h1><p class="muted">${esc(err.message || 'בדקו את החיבור לאינטרנט ונסו שוב.')}</p></div></div>`;
+      clearTimeout(slow);
+      root.innerHTML = `<div class="login"><div class="card"><h1>לא הצלחנו להתחבר</h1><p class="muted">${esc(err.message || 'בדקו את החיבור לאינטרנט ונסו שוב.')}</p><button class="btn btn--primary" type="button" onclick="location.reload()">לנסות שוב</button></div></div>`;
     }
   }
 
