@@ -703,9 +703,20 @@
       });
     });
   }
+  // קריאה מהענן: שלושה ניסיונות, ואם נכשלה, הודעה שאומרת איפה ובאיזה קוד (תשובת שגיאה ריקה מגיעה בלי הסבר)
+  async function readCloud(what, query) {
+    let res;
+    for (let i = 0; i < 3; i++) {
+      if (i) await new Promise(ok => setTimeout(ok, 700 * i));
+      res = await query();
+      if (!res.error && Array.isArray(res.data)) return res.data;
+    }
+    const e = res.error || {};
+    throw new Error(`קריאת ${what} מהענן נכשלה (קוד ${res.status || 0}${e.code ? ', ' + e.code : ''}). ${e.message || 'התקבלה תשובה ריקה.'}`);
+  }
   async function loadLive() {
     // מכשיר שנכנס בקישור מזוהה כ-device:מזהה. בלי הסינון עלולה להיטען סביבה ריקה שנוצרה בטעות בלי מייל
-    let { data: mem } = await sb.from('members').select('role, workspace:workspaces(id, name, settings)').neq('email', '').limit(1);
+    let mem = await readCloud('פרטי העסק', () => sb.from('members').select('role, workspace:workspaces(id, name, settings)').neq('email', '').limit(1));
     if ((!mem || !mem.length) && session.user && session.user.is_anonymous) throw new Error('הנתונים לא נטענו. מרעננים את הדף ומנסים שוב.');
     if (!mem || !mem.length) {
       const { error } = await sb.rpc('create_workspace', { p_name: BP.name });
@@ -716,14 +727,15 @@
     DB.settings = ws.settings || {};
     DB.rows = {};
     for (const t of BP.tables) DB.rows[t.id] = [];
-    // הענן מחזיר עד 1000 שורות בכל פעם, לכן ממשיכים עד שאין יותר
+    // הענן מחזיר עד 1000 שורות בכל פעם. מבקשים מנות של 500, ומנה לא מלאה היא האחרונה
+    const PAGE = 500;
     for (let last = ''; ;) {
-      let q = sb.from('records').select('id, table_name, data, created_at, updated_at').eq('workspace_id', ws.id).order('id').limit(1000);
-      if (last) q = q.gt('id', last);
-      const { data: recs, error } = await q;
-      if (error) throw error;
-      if (!recs.length) break;
+      const recs = await readCloud('התלמידים והשיעורים', () => {
+        const q = sb.from('records').select('id, table_name, data, created_at, updated_at').eq('workspace_id', ws.id).order('id').limit(PAGE);
+        return last ? q.gt('id', last) : q;
+      });
       for (const r of recs) (DB.rows[r.table_name] || (DB.rows[r.table_name] = [])).push({ ...r.data, id: r.id, created_at: r.created_at, updated_at: r.updated_at });
+      if (recs.length < PAGE) break;
       last = recs[recs.length - 1].id;
     }
     // החדש ראשון, כמו ברשומה חדשה שנוספת בראש הרשימה
@@ -778,7 +790,7 @@
       window.addEventListener('hashchange', render);
     } catch (err) {
       clearTimeout(slow);
-      root.innerHTML = `<div class="login"><div class="card"><h1>לא הצלחנו להתחבר</h1><p class="muted">${esc(err.message || 'בדקו את החיבור לאינטרנט ונסו שוב.')}</p><button class="btn btn--primary" type="button" onclick="location.reload()">לנסות שוב</button><p><a href="check.html">בדיקה מה לא עובד</a></p></div></div>`;
+      root.innerHTML = `<div class="login"><div class="card"><h1>לא הצלחנו להתחבר</h1><p class="muted">${esc(err.message || 'שגיאה בלי הסבר: ' + (err.name || typeof err) + ' ' + (err.status || err.code || ''))}</p><button class="btn btn--primary" type="button" onclick="location.reload()">לנסות שוב</button><p><a href="check.html">בדיקה מה לא עובד</a></p></div></div>`;
     }
   }
 
