@@ -151,6 +151,10 @@ figcaption { font-size: 15px; }
 .offer h3 { font: 700 23px/1.2 var(--font-head); }
 .offer__price { font: 700 38px/1.1 var(--font-head); color: var(--yellow); margin-top: 6px; }
 .offer__note { color: var(--muted); }
+.offer__pickup { font-weight: 700; margin-bottom: 14px; }
+.offer__pickup:has(+ .offer__note:not([hidden])) { margin-bottom: 0; }
+.offer__price:has(+ .offer__pickup) { margin-bottom: 0; }
+.shipnote { margin-top: 24px; padding: 18px 22px; border-radius: 16px; background: var(--teal); color: var(--ink); text-align: center; }
 .offer .btn { margin-top: auto; }
 .offer .btn::before { content: none; }
 .offer__price, .offer__note { margin-bottom: 14px; }

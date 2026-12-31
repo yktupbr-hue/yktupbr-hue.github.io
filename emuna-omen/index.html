@@ -22,11 +22,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=29">
+  <link rel="stylesheet" href="style.css?v=30">
   <script>document.documentElement.classList.add('js');</script>
-  <script src="config.js?v=29"></script>
-  <script src="content.js?v=29" defer></script>
-  <script src="script.js?v=29" defer></script>
+  <script src="config.js?v=30"></script>
+  <script src="content.js?v=30" defer></script>
+  <script src="script.js?v=30" defer></script>
 </head>
 <body>
   <header class="nav-wrap">
@@ -51,7 +51,7 @@
           <h1 class="hero__title"><img data-edit-img="hero.title" data-label="שם הספר, באותיות של הכריכה" src="assets/title-white.png" alt="אמונה אמן" width="805" height="580"></h1>
           <p class="hero__sub" data-edit="hero.sub" data-label="כותרת משנה">רשמי אמונה בתורה, בחיים ובגאולה</p>
           <p class="hero__lead" data-edit="hero.lead" data-label="משפט הסבר" data-type="long">ניסיון צנוע להקשיב למתרחש בלבבות ולקולות העדינים של הופעת הנשמה, העולים ובוקעים מתוכנו.</p>
-          <p class="price"><span class="price__sale" data-show-if="p1.full" data-edit="hero.sale" data-label="תווית ליד המחיר">מבצע</span> <b data-edit="p1.price">55 ₪</b> <span class="price__was" data-show-if="p1.full">במקום <s data-edit="p1.full">65 ₪</s></span> <span class="price__ship" data-edit="hero.ship" data-label="ליד המחיר">באיסוף עצמי, או במשלוח לנקודת איסוף בתוספת 25 ₪</span></p>
+          <p class="price"><span class="price__sale" data-show-if="p1.full" data-edit="hero.sale" data-label="תווית ליד המחיר">מבצע</span> <b data-edit="p1.price">55 ₪</b> <span class="price__was" data-show-if="p1.full">במקום <s data-edit="p1.full">65 ₪</s></span> <span class="price__ship" data-edit="hero.ship" data-label="ליד המחיר">המחיר באיסוף עצמי בלבד. במשלוח: תוספת 25 ₪</span></p>
           <div class="hero__cta">
             <a class="btn btn--paper" href="#order"><span data-edit="hero.cta1" data-label="כפתור ראשי">להזמנת הספר</span></a>
             <a class="btn btn--ghost" href="#quotes"><span data-edit="hero.cta2" data-label="כפתור משני">לקרוא קטעים מתוכו</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a>
@@ -136,6 +136,7 @@
             <div class="shelf" aria-hidden="true"><i class="sp sp--3"></i></div>
             <h3 data-edit="p1.name" data-label="חבילה 1, שם">ספר שמות</h3>
             <p class="offer__price" data-edit="p1.price" data-label="מחיר: ספר שמות">55 ₪</p>
+            <p class="offer__pickup" data-edit="offers.pickup" data-label="מתחת לכל מחיר">באיסוף עצמי</p>
             <p class="offer__note offer__note--sale" data-show-if="p1.full">במבצע, במקום <s data-edit="p1.full" data-label="מחיר רגיל: ספר שמות (ריק = אין מבצע)">65 ₪</s></p>
             <p class="offer__note" data-show-if="p1.note"><span data-edit="p1.note" data-label="חבילה 1, הערה"></span></p>
             <a class="btn btn--primary" href="#order" data-pick="1"><span data-edit="p1.cta" data-label="חבילה 1, כפתור">להזמנת הספר</span></a>
@@ -144,6 +145,7 @@
             <div class="shelf" aria-hidden="true"><i class="sp sp--3"></i><i class="sp sp--2"></i></div>
             <h3 data-edit="p2.name" data-label="חבילה 2, שם">שמות ובראשית</h3>
             <p class="offer__price" data-edit="p2.price" data-label="מחיר: שמות ובראשית">110 ₪</p>
+            <p class="offer__pickup" data-edit="offers.pickup" data-label="מתחת לכל מחיר">באיסוף עצמי</p>
             <p class="offer__note offer__note--sale" data-show-if="p2.note"><span data-edit="p2.note" data-label="חבילה 2, הערה">במבצע, במקום 130 ₪</span></p>
             <a class="btn btn--ghost" href="#order" data-pick="2"><span data-edit="p2.cta" data-label="חבילה 2, כפתור">להזמנת החבילה</span></a>
           </article>
@@ -151,10 +153,12 @@
             <div class="shelf" aria-hidden="true"><i class="sp sp--3"></i><i class="sp sp--2"></i><i class="sp sp--1"></i></div>
             <h3 data-edit="p3.name" data-label="חבילה 3, שם">כל שלושת הספרים</h3>
             <p class="offer__price" data-edit="p3.price" data-label="מחיר: כל שלושת הספרים">160 ₪</p>
+            <p class="offer__pickup" data-edit="offers.pickup" data-label="מתחת לכל מחיר">באיסוף עצמי</p>
             <p class="offer__note offer__note--sale" data-show-if="p3.note"><span data-edit="p3.note" data-label="חבילה 3, הערה">במבצע, במקום 195 ₪</span></p>
             <a class="btn btn--ghost" href="#order" data-pick="3"><span data-edit="p3.cta" data-label="חבילה 3, כפתור">להזמנת החבילה</span></a>
           </article>
         </div>
+        <div class="shipnote rv"><p><b data-edit="ship.note1" data-label="הסבר מחיר, איסוף עצמי">כל המחירים הם באיסוף עצמי:</b> <span data-edit="ship.note1_text" data-label="הסבר מחיר, מקומות האיסוף">בית המדרש, ירושלים, פתח תקווה או ברוכין.</span></p><p><b data-edit="ship.note2" data-label="הסבר מחיר, משלוח">משלוח עולה עוד 25 ₪:</b> <span data-edit="ship.note2_text" data-label="הסבר מחיר, פירוט המשלוח">צ'יטה מביאים את החבילה לנקודה קרובה אליכם.</span></p></div>
         <div class="singles rv"><p data-edit="offers.single" data-label="שורה לפני הספרים הנפרדים">אפשר להזמין גם רק אחד מהספרים הקודמים:</p><ul><li><span data-edit="p4.name" data-label="ספר נפרד 1, שם">ספר בראשית</span>: <b data-edit="p4.price" data-label="מחיר: ספר בראשית">65 ₪</b> <a href="#order" data-pick="4" aria-label="להזמנת ספר בראשית"><span data-edit="offers.single_cta" data-label="קישור להזמנת ספר נפרד">להזמנה</span></a></li><li><span data-edit="p5.name" data-label="ספר נפרד 2, שם">על מלחמת התקומה ופורים</span>: <b data-edit="p5.price" data-label="מחיר: על המלחמה ופורים">65 ₪</b> <a href="#order" data-pick="5" aria-label="להזמנת הספר על מלחמת התקומה ופורים"><span data-edit="offers.single_cta" data-label="קישור להזמנת ספר נפרד">להזמנה</span></a></li></ul></div>
         <div class="support rv" id="support" data-show-if="support.name">
           <div><h3 data-edit="support.name" data-label="תמיכה, כותרת (ריק = לא מופיע)">תמיכה בפרויקט</h3>
@@ -194,7 +198,7 @@
 <details class="faq__item"><summary><span data-edit="f2.q" data-label="שאלה 2">מתי נכתבו המאמרים?</span></summary><p data-edit="f2.a" data-label="תשובה 2" data-type="long">רוב דברי התורה שבספר נכתבו בתוך שנות מלחמת התקומה, ונערכו מחדש לקראת ההוצאה כדי לנסח אותם בבהירות רבה יותר.</p></details>
 <details class="faq__item"><summary><span data-edit="f3.q" data-label="שאלה 3">למה יש בספר על שמות גם מאמרים לפורים?</span></summary><p data-edit="f3.a" data-label="תשובה 3" data-type="long">פורים חל בתקופה שבה קוראים את ספר שמות. המאמרים האלה נכתבו בשנים קודמות, ונשלחו בזמנם לחיילים. אלה מאמרים אחרים, ולא המאמרים שבספר הקודם על פורים.</p></details>
 <details class="faq__item"><summary><span data-edit="f4.q" data-label="שאלה 4">זה ספר מודפס?</span></summary><p data-edit="f4.a" data-label="תשובה 4" data-type="long">כן. הספר כבר הגיע מהדפוס, ואחרי ההזמנה ניצור איתכם קשר לתיאום המסירה.</p></details>
-<details class="faq__item"><summary><span data-edit="f5.q" data-label="שאלה 5">איך מקבלים את הספר?</span></summary><p data-edit="f5.a" data-label="תשובה 5" data-type="long">אפשר לאסוף מבית המדרש, מירושלים, מפתח תקווה או מברוכין. אפשר גם לקבל משלוח של צ'יטה לנקודת איסוף שנוחה לכם, בתוספת 25 ₪.</p></details>
+<details class="faq__item"><summary><span data-edit="f5.q" data-label="שאלה 5">איך מקבלים את הספר?</span></summary><p data-edit="f5.a" data-label="תשובה 5" data-type="long">המחירים בדף הם באיסוף עצמי: מבית המדרש, מירושלים, מפתח תקווה או מברוכין. מי שמעדיף משלוח של צ'יטה, לנקודה שנוחה לו, מוסיף 25 ₪.</p></details>
 <details class="faq__item"><summary><span data-edit="f6.q" data-label="שאלה 6">איך משלמים?</span></summary><p data-edit="f6.a" data-label="תשובה 6" data-type="long">באתר, באשראי או בביט: אחרי מילוי הפרטים מופיע כפתור תשלום, והדף המאובטח של יו-פיי נפתח על הסכום המדויק. אפשר לשלם גם בטלפון, אצל שרה: 052-4295391.</p></details>
 <details class="faq__item" id="toc"><summary><span data-edit="toc.title1" data-label="סדר המאמרים, כותרת">מה סדר המאמרים בספר?</span></summary><div class="toc__list">
 <div class="toc__row"><h3 data-edit="t1.name" data-label="פרשת שמות, כותרת">פרשת שמות</h3><ul data-edit="t1.list" data-type="list" data-label="פרשת שמות, שמות המאמרים (מופרדים בפסיק)"><li>על שלושה חודשים</li><li>כמים לים מכסים</li><li>ויהי אור</li></ul></div>

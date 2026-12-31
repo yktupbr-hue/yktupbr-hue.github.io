@@ -103,7 +103,7 @@
     });
     form().querySelector('[data-support-kind]').parentElement.hidden = !String(current('support.name') || '').trim();
     const places = String(current('ship.places') || '').split(',').map(s => s.trim()).filter(Boolean);
-    fill(part('ship'), [...places.map(p => ['איסוף עצמי: ' + p, 'איסוף עצמי: ' + p]), ['delivery', `משלוח של צ'יטה: ${current('ship.price')}`]]);
+    fill(part('ship'), [...places.map(p => ['איסוף עצמי: ' + p, 'איסוף עצמי: ' + p]), ['delivery', `משלוח של צ'יטה: תוספת ${current('ship.price')}`]]);
     updateTotal();
   }
 
@@ -144,7 +144,7 @@
     const { full, best } = booksPrice();
     form().querySelector('.lead__detail').textContent = s || !bookCount() ? '' : [
       full > best && `במבצע, במקום ${full} ₪`,
-      isDelivery() && `כולל משלוח, ${amount('ship.price')} ₪`
+      isDelivery() ? `כולל משלוח, ${amount('ship.price')} ₪` : 'באיסוף עצמי, בלי משלוח'
     ].filter(Boolean).join(' · ');
   }
   // ספרת הביקורת של תעודת זהות
