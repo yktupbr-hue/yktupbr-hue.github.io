@@ -6,17 +6,18 @@ window.TZOMET = (function () {
   // ---------- מספרים שמתעדכנים ----------
   // check: true = כדאי לאמת מול המקור הרשמי לפני העלייה לאוויר
   const FACTS = [
-    { key: 'patur', label: 'תקרת מחזור שנתי לעוסק פטור', value: '120,000 ₪', check: true },
+    { key: 'patur', label: 'תקרת מחזור שנתי לעוסק פטור', value: '124,493 ₪', check: false },
     { key: 'hish_salary', label: 'שכר מקסימלי שעליו מופקד לקרן השתלמות בהטבת מס (שכיר)', value: '15,712 ₪ בחודש', check: true },
-    { key: 'hish_self', label: 'הפקדה שנתית מקסימלית לקרן השתלמות בהטבת מס (עצמאי)', value: '20,520 ₪', check: true },
-    { key: 'gemel_cap', label: 'הפקדה שנתית מקסימלית לקופת גמל להשקעה', value: 'כ-80,000 ₪', check: true },
-    { key: 'pension_self', label: 'הפקדת חובה לפנסיה של עצמאי', value: '4.45% מההכנסה עד מחצית השכר הממוצע, ו-12.55% מהחלק שמעליו', check: true },
+    { key: 'hish_self', label: 'הפקדה שנתית מקסימלית לקרן השתלמות בפטור ממס על הרווחים (עצמאי)', value: '20,566 ₪', check: true },
+    { key: 'hish_ded', label: 'החלק מההפקדה לקרן השתלמות שמקטין את המס השנתי (עצמאי)', value: '4.5% מההכנסה, ולכל היותר 13,203 ₪ בשנה', check: true },
+    { key: 'gemel_cap', label: 'הפקדה שנתית מקסימלית לקופת גמל להשקעה', value: '84,771 ₪', check: true },
+    { key: 'pension_self', label: 'הפקדת חובה לפנסיה של עצמאי', value: '4.45% מההכנסה עד מחצית השכר הממוצע, ו-12.55% מהחלק שמעליו ועד השכר הממוצע', check: false },
     { key: 'ltv_first', label: 'מימון משכנתא מקסימלי, דירה יחידה', value: '75%', check: false },
     { key: 'ltv_upgrade', label: 'מימון משכנתא מקסימלי, משפרי דיור', value: '70%', check: false },
     { key: 'ltv_invest', label: 'מימון משכנתא מקסימלי, דירה להשקעה', value: '50%', check: false },
-    { key: 'mas_first', label: 'מחיר דירה יחידה שעד אליו אין מס רכישה', value: '1,978,745 ₪', check: true },
+    { key: 'mas_first', label: 'מחיר דירה יחידה שעד אליו אין מס רכישה', value: '1,978,745 ₪', check: false },
     { key: 'tax_years', label: 'כמה שנים אחורה אפשר לבקש החזר מס', value: '6', check: false },
-    { key: 'credit_point', label: 'שווי נקודת זיכוי אחת', value: '242 ₪ בחודש', check: true },
+    { key: 'credit_point', label: 'שווי נקודת זיכוי אחת', value: '242 ₪ בחודש', check: false },
     { key: 'emergency', label: 'קרן חירום מומלצת', value: '3 עד 6 חודשי הוצאות', check: false }
   ];
 
@@ -72,7 +73,7 @@ window.TZOMET = (function () {
           partners.push('hishtalmut');
         }
         if (self) {
-          steps.push({ t: 'עצמאי? קרן השתלמות היא הצעד הראשון', d: 'אפשר להפקיד עד {{hish_self}} בשנה, לקבל הטבת מס על ההפקדה, ולא לשלם מס על הרווחים. מפקידים עד סוף דצמבר כדי ליהנות מההטבה של אותה שנה.' });
+          steps.push({ t: 'עצמאי? קרן השתלמות היא הצעד הראשון', d: 'על הפקדה של עד {{hish_self}} בשנה לא משלמים מס על הרווחים. חלק מההפקדה גם מקטין את המס השנתי: עד {{hish_ded}}. מפקידים עד סוף דצמבר כדי ליהנות מההטבה של אותה שנה.' });
           partners.push('hishtalmut');
         }
         if (a.horizon !== 'short') {
@@ -201,7 +202,7 @@ window.TZOMET = (function () {
         steps.push({ t: 'מקדמות: לשים בצד כל חודש', d: 'מס הכנסה וביטוח לאומי גובים מקדמות לפי ההכנסה הצפויה. פותחים חשבון נפרד לעסק, ומעבירים אליו אחוז קבוע מכל הכנסה.' });
         if (a.worry === 'future' || a.worry === 'all' || a.stage !== 'before') {
           steps.push({ t: 'פנסיה זו חובה, גם לעצמאי', d: 'החוק מחייב להפקיד {{pension_self}}. ההפקדה גם מקטינה את המס, אז היא משתלמת.' });
-          steps.push({ t: 'קרן השתלמות: ההטבה הכי טובה לעצמאים', d: 'מפקידים עד {{hish_self}} בשנה, מקבלים הטבת מס, והרווחים פטורים. כדי שזה ייחשב לשנה הנוכחית, מפקידים עד סוף דצמבר.' });
+          steps.push({ t: 'קרן השתלמות: ההטבה הכי טובה לעצמאים', d: 'על הפקדה של עד {{hish_self}} בשנה הרווחים פטורים ממס. חלק מההפקדה גם מקטין את המס השנתי: עד {{hish_ded}}. כדי שזה ייחשב לשנה הנוכחית, מפקידים עד סוף דצמבר.' });
           partners.push('hishtalmut', 'pension');
         }
         if (a.worry === 'cash' || a.worry === 'all') {
